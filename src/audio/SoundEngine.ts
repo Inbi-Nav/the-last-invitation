@@ -1,4 +1,15 @@
-type Ambience = "none" | "exterior" | "interior" | "lobby";
+type Ambience = "none" | "exterior" | "interior" | "lobby" | "room1";
+
+export interface SampleHandle {
+  duration: number;
+  stop(fade?: number): void;
+}
+export interface SampleOptions {
+  gain?: number;
+  bus?: "sfx" | "amb";
+  pan?: number;
+  rate?: number;
+}
 
 const MUTE_KEY = "tli-muted";
 const VOL_KEY = "tli-volumes";
@@ -31,6 +42,13 @@ class SoundEngine {
   private wanted: Ambience = "none";
   private listeners = new Set<(m: boolean) => void>();
   private volListeners = new Set<(v: Volumes) => void>();
+  private samples = new Map<string, AudioBuffer>();
+  private loading = new Map<string, Promise<void>>();
+  /** Room 1 ambience goes through its own gain so the voice can duck it. */
+  private roomBus: GainNode | null = null;
+  private ambientSample: SampleHandle | null = null;
+  private duckedUntil = 0;
+  private calm = false;
   volumes: Volumes = loadVolumes();
   muted = typeof localStorage !== "undefined" && localStorage.getItem(MUTE_KEY) === "1";
 
@@ -303,6 +321,199 @@ class SoundEngine {
     });
   }
 
+
+  private tone(type: OscillatorType, from: number, to: number, peak: number, length: number, delay = 0) {
+    const c = this.ctx!, t = c.currentTime + delay;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(from, t);
+    o.frequency.exponentialRampToValueAtTime(to, t + length);
+    this.env(g, t, peak, 0.01, length);
+    o.connect(g).connect(this.sfx!);
+    o.start(t); o.stop(t + length + 0.05);
+  }
+
+  private burstNoise(type: BiquadFilterType, frequency: number, peak: number, length: number) {
+    const c = this.ctx!, t = c.currentTime;
+    const n = this.noiseSrc(), f = c.createBiquadFilter(), g = c.createGain();
+    f.type = type; f.frequency.value = frequency;
+    this.env(g, t, peak, 0.002, length);
+    n.connect(f).connect(g).connect(this.sfx!);
+    n.start(t); n.stop(t + length + 0.05);
+  }
+
+  balloonPop() {
+    if (!this.ready()) return;
+    this.burstNoise("highpass", 900, 0.8, 0.09);
+    this.tone("triangle", 420, 60, 0.35, 0.12);
+  }
+
+  balloonInflate() {
+    if (!this.ready()) return;
+    this.tone("sawtooth", 180, 620, 0.07, 0.65);
+  }
+
+  balloonThrow() {
+    if (!this.ready()) return;
+    this.burstNoise("bandpass", 700, 0.35, 0.25);
+    this.tone("square", 330, 210, 0.08, 0.16);
+  }
+
+  dart() {
+    if (!this.ready()) return;
+    this.burstNoise("bandpass", 3200, 0.16, 0.05);
+  }
+
+  playerHurt() {
+    if (!this.ready()) return;
+    this.tone("sine", 130, 40, 0.9, 0.4);
+    this.tone("sawtooth", 220, 90, 0.18, 0.3);
+  }
+
+  gameOver() {
+    if (!this.ready()) return;
+    this.tone("sawtooth", 160, 35, 0.35, 2.4);
+    this.bell(this.ctx!.currentTime + 0.2, 98);
+  }
+
+
+  preload(names: string[]) {
+    return Promise.all(names.map((n) => this.loadSample(n)));
+  }
+
+  private loadSample(name: string): Promise<void> {
+    const ctx = this.ctx;
+    if (!ctx) return Promise.resolve(); // not unlocked yet: try again later
+    let pending = this.loading.get(name);
+    if (!pending) {
+      pending = fetch(`/audio/room1/${name}.mp3`)
+        .then((r) => {
+          if (!r.ok) throw new Error(String(r.status));
+          return r.arrayBuffer();
+        })
+        .then((data) => ctx.decodeAudioData(data))
+        .then((buffer) => {
+          this.samples.set(name, buffer);
+        })
+        .catch((error: unknown) => {
+          console.warn(`Sound "${name}" is unavailable`, error);
+          this.loading.delete(name);
+        });
+      this.loading.set(name, pending);
+    }
+    return pending;
+  }
+
+  /** Returns null when the sound cannot play (locked audio or still loading). */
+  play(name: string, options: SampleOptions = {}): SampleHandle | null {
+    if (!this.ready()) return null;
+    const buffer = this.samples.get(name);
+    if (!buffer) {
+      void this.loadSample(name);
+      return null;
+    }
+    const { gain = 1, bus = "sfx", pan = 0, rate = 1 } = options;
+    const c = this.ctx!;
+    const source = c.createBufferSource();
+    source.buffer = buffer;
+    source.playbackRate.value = rate;
+    const g = c.createGain();
+    g.gain.value = gain;
+    const p = c.createStereoPanner();
+    p.pan.value = pan;
+    const out = bus === "amb" ? (this.roomBus ?? this.amb!) : this.sfx!;
+    source.connect(g).connect(p).connect(out);
+    source.start();
+    return {
+      duration: buffer.duration / rate,
+      stop: (fade = 0.08) => {
+        const t = c.currentTime;
+        g.gain.setTargetAtTime(0.0001, t, fade / 3);
+        try { source.stop(t + fade); } catch {}
+      },
+    };
+  }
+
+  /** Lower the Room 1 ambience while the clown is speaking. */
+  duck(seconds: number) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    this.duckedUntil = t + seconds;
+    this.ambientSample?.stop(0.3);
+    this.ambientSample = null;
+    const g = this.roomBus?.gain;
+    if (!g) return;
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(0.4, t, 0.08);
+    g.setTargetAtTime(1, t + seconds, 0.5);
+  }
+
+  /** After the clown dies: no more laughter or screams in the ambience. */
+  setRoomCalm(calm: boolean) {
+    this.calm = calm;
+    if (calm) {
+      this.ambientSample?.stop(0.2);
+      this.ambientSample = null;
+    }
+  }
+
+  private startRoom1() {
+    const c = this.ctx!;
+    this.calm = false;
+    this.roomBus = c.createGain();
+    this.roomBus.connect(this.amb!);
+    const bus = this.roomBus;
+
+    const droneGain = c.createGain(), lp = c.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 320;
+    lp.connect(droneGain).connect(bus);
+    [41.2, 43.9, 61.7, 87.3].forEach((f) => {
+      const o = c.createOscillator();
+      o.type = "sawtooth"; o.frequency.value = f;
+      o.connect(lp); o.start(); this.keep(o);
+    });
+    this.fadeIn(droneGain, 0.075);
+    const swell = c.createOscillator(), swellGain = c.createGain();
+    swell.frequency.value = 0.09; swellGain.gain.value = 130;
+    swell.connect(swellGain).connect(lp.frequency); swell.start();
+
+    const wind = this.noiseSrc(true), bp = c.createBiquadFilter(), windGain = c.createGain();
+    bp.type = "bandpass"; bp.frequency.value = 300; bp.Q.value = 5;
+    const gust = c.createOscillator(), gustGain = c.createGain();
+    gust.frequency.value = 0.06; gustGain.gain.value = 170;
+    gust.connect(gustGain).connect(bp.frequency);
+    wind.connect(bp).connect(windGain).connect(bus);
+    wind.start(); gust.start();
+    this.fadeIn(windGain, 0.22);
+    this.keep(droneGain, lp, swell, swellGain, wind, bp, windGain, gust, gustGain, bus);
+
+    this.every(1.8, 5, () => {
+      const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+      const f = 900 + Math.random() * 700;
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.exponentialRampToValueAtTime(f * 1.9, t + 0.05);
+      this.env(g, t, 0.035, 0.002, 0.09);
+      o.connect(g).connect(bus);
+      o.start(t); o.stop(t + 0.12);
+    });
+
+    const events: Array<[string, number]> = [
+      ["whisper1", 0.8], ["whisper2", 0.8], ["whisper3", 0.8],
+      ["scream_far1", 0.6], ["scream_far2", 0.6], ["laugh_far", 0.6],
+      ["knock", 0.65], ["chain", 0.7],
+    ];
+    let previous = "";
+    this.every(6, 11, () => {
+      if (c.currentTime < this.duckedUntil) return;
+      const pool = events.filter(
+        ([n]) => n !== previous && (!this.calm || n === "knock" || n === "chain"),
+      );
+      const [name, gain] = pool[Math.floor(Math.random() * pool.length)];
+      previous = name;
+      this.ambientSample = this.play(name, { bus: "amb", gain, pan: Math.random() * 1.6 - 0.8 });
+    });
+  }
+
   setAmbience(a: Ambience) {
     this.wanted = a;
     if (!this.ctx || a === this.current) return;
@@ -311,6 +522,7 @@ class SoundEngine {
     if (a === "exterior") this.startExterior();
     if (a === "interior") this.startInterior();
     if (a === "lobby") this.startLobby();
+    if (a === "room1") this.startRoom1();
   }
 
   private keep(...n: AudioNode[]) { this.ambienceNodes.push(...n); }
@@ -398,7 +610,6 @@ class SoundEngine {
     this.keep(rain, hp, lp, rg);
     this.drone([73.4, 110, 146.8, 174.6], 0.05);
 
-    // A minor, music-box style. 0 = rest.
     const melody = [220, 261.6, 329.6, 0, 293.7, 261.6, 220, 0, 246.9, 293.7, 349.2, 0, 329.6, 293.7, 261.6, 0];
     let step = 0;
     this.every(1.25, 1.25, () => {
@@ -424,6 +635,9 @@ class SoundEngine {
       if (n instanceof AudioScheduledSourceNode) { try { n.stop(c.currentTime + 2); } catch {} }
     });
     this.ambienceNodes = [];
+    this.ambientSample?.stop(0.4);
+    this.ambientSample = null;
+    this.roomBus = null;
     this.current = "none";
   }
 }

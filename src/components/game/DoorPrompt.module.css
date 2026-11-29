@@ -1,0 +1,56 @@
+@import url("https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=UnifrakturCook:wght@700&display=swap");
+.doorPrompt {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 290px;
+  padding: 22px 38px;
+  background: linear-gradient(
+    145deg,
+    rgba(31, 5, 10, 0.95),
+    rgba(5, 2, 5, 0.97)
+  );
+  border: 1px solid #76532f;
+  outline: 1px solid rgba(130, 39, 34, 0.5);
+  outline-offset: 5px;
+  pointer-events: none;
+  animation: gothicAppear 0.35s ease-out;
+}
+
+.doorSymbol {
+  font-family: var(--font-mystery);
+  font-size: 18px;
+  color: #987344;
+}
+
+.doorStatus {
+  font-family: var(--font-haunted);
+  font-size: clamp(28px, 3.5vw, 42px);
+  font-weight: 400;
+  color: #b99a73;
+  text-align: center;
+}
+
+.doorAction {
+  font-family: var(--font-mystery);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: #d5b8a3;
+  text-align: center;
+}
+
+@keyframes gothicAppear {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -45%) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}

@@ -44,6 +44,14 @@ export default function InstructionsPanel({
               <span>Try the doors upstairs</span>
             </li>
             <li>
+              <b>Left click</b>
+              <span>Pop the clown's balloons</span>
+            </li>
+            <li>
+              <b>Right click / Q</b>
+              <span>Punch him when he is close</span>
+            </li>
+            <li>
               <b>F</b>
               <span>Flashlight</span>
             </li>

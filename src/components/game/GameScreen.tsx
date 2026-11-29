@@ -9,6 +9,9 @@ import IntroCinematic from "./IntroCinematic";
 import EntranceTransition from "./EntranceTransition";
 import MansionInterior from "./MansionInterior";
 import HauntedRoom from "./HauntedRoom";
+import Room1Hud from "./room1/Room1Hud";
+import { loadClown } from "./room1/loadClown";
+import { ROOM1_SAMPLES } from "../../game/room1/lines";
 import GameStorm from "./GameStorm";
 import GhostFigures from "./GhostFigures";
 import InstructionsPanel from "./InstructionsPanel";
@@ -18,21 +21,42 @@ import { IconButton } from "../ui/Gothic";
 import { IconGear } from "../ui/icons";
 import styles from "./GameScreen.module.css";
 
-type Phase = "loading" | "cinematic" | "arrived" | "interior" | "exploring" | "room";
+type Phase =
+  | "loading"
+  | "cinematic"
+  | "arrived"
+  | "interior"
+  | "exploring"
+  | "room";
 
 export default function GameScreen({ onExit }: { onExit: () => void }) {
   const [phase, setPhase] = useState<Phase>("loading");
   const [whiteIn, setWhiteIn] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
-  const [instructionsMode, setInstructionsMode] = useState<"start" | "back">("start");
+  const [instructionsMode, setInstructionsMode] = useState<"start" | "back">(
+    "start",
+  );
   const [menuOpen, setMenuOpen] = useState(false);
   const [flashlight, setFlashlight] = useState(false);
   const [roomFade, setRoomFade] = useState(false);
   const storm = useRef(createStorm());
 
-  const inside = phase === "interior" || phase === "exploring" || phase === "room";
-  useAmbience(inside ? "interior" : "exterior");
+  const inside =
+    phase === "interior" || phase === "exploring" || phase === "room";
+  useAmbience(phase === "room" ? "room1" : inside ? "interior" : "exterior");
+
+  useEffect(() => {
+    if (!inside) return;
+    void loadClown();
+    void sound.preload(ROOM1_SAMPLES);
+  }, [inside]);
+
+  const roomTimers = useRef<number[]>([]);
+  useEffect(
+    () => () => roomTimers.current.forEach((id) => window.clearTimeout(id)),
+    [],
+  );
 
   const begin = useCallback(() => {
     setPhase("cinematic");
@@ -73,21 +97,27 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
   }, [inside, menuOpen]);
 
   const fpsActive =
-    (phase === "exploring" || phase === "room") && !menuOpen && !showInstructions && !roomFade;
+    (phase === "exploring" || phase === "room") &&
+    !menuOpen &&
+    !showInstructions &&
+    !roomFade;
 
   const dismissInstructions = useCallback(() => {
     setShowInstructions(false);
     if (instructionsMode === "start") setPhase("exploring");
   }, [instructionsMode]);
 
+  const onRoomReady = useCallback(() => setRoomFade(false), []);
+
   const enterRoom = useCallback(() => {
     setRoomFade(true);
-    sound.doorCreak();
-    window.setTimeout(() => {
-      setPhase("room");
-      setRevealed(true);
-      window.setTimeout(() => setRoomFade(false), 350);
-    }, 1100);
+    roomTimers.current = [
+      window.setTimeout(() => {
+        setPhase("room");
+        setRevealed(true);
+      }, 600),
+      window.setTimeout(() => setRoomFade(false), 5000),
+    ];
   }, []);
 
   return (
@@ -122,7 +152,11 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
             />
           ) : null}
           {phase === "room" && (
-            <HauntedRoom active={fpsActive} flashlight={flashlight} />
+            <HauntedRoom
+              active={fpsActive}
+              flashlight={flashlight}
+              onReady={onRoomReady}
+            />
           )}
         </Suspense>
       </Canvas>
@@ -150,9 +184,13 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
         className={styles.zoneFade}
         style={{
           opacity: roomFade ? 1 : 0,
-          transition: roomFade ? "opacity 1s ease" : "opacity 0.9s ease",
+          transition: roomFade
+            ? "opacity 0.55s ease-in"
+            : "opacity 0.6s ease-out",
         }}
       />
+
+      {phase === "room" && <Room1Hud active={fpsActive} onExit={onExit} />}
 
       {showInstructions && !menuOpen && (
         <InstructionsPanel onStart={dismissInstructions} />

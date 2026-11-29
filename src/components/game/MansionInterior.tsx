@@ -4,7 +4,7 @@ import { Html, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import FpsControls, { type MoveLimits } from "./fpsControls";
 import { sound } from "../../audio/SoundEngine";
-
+import styles from "./DoorPrompt.module.css";
 const HALL = { minX: -8, maxX: 8, minZ: -9, maxZ: 8, h: 6 };
 const STAIR = { baseZ: 1.5, topZ: -4.5, topY: 3, halfW: 1.5 };
 const LANDING_Z = STAIR.topZ;
@@ -57,7 +57,6 @@ function floorAt(x: number, z: number): number {
   }
   return 0;
 }
-
 
 function carpetTexture() {
   const c = document.createElement("canvas");
@@ -156,7 +155,6 @@ const PORTRAIT_IMAGES = [
   "/images/hall-portraits/raven.jpg",
   "/images/hall-portraits/vanitas.jpg",
 ] as const;
-
 
 function Candle({ position }: { position: [number, number, number] }) {
   const light = useRef<THREE.PointLight>(null);
@@ -395,7 +393,6 @@ function LandingRailing({ from, to }: { from: number; to: number }) {
   );
 }
 
-
 type DoorId = "left" | "center" | "right";
 const DOORS: { id: DoorId; x: number; locked: boolean }[] = [
   { id: "left", x: -2.6, locked: true },
@@ -425,7 +422,7 @@ function Door({
   useFrame((_, delta) => {
     if (!hinge.current) return;
     const target = opening ? -THREE.MathUtils.degToRad(100) : 0;
-    angle.current = THREE.MathUtils.damp(angle.current, target, 3, delta);
+    angle.current = THREE.MathUtils.damp(angle.current, target, 4.5, delta);
     hinge.current.rotation.y = angle.current;
   });
 
@@ -441,6 +438,10 @@ function Door({
       <mesh position={[0, DOOR_H / 2, 0]}>
         <boxGeometry args={[DOOR_W + 0.24, DOOR_H + 0.14, 0.18]} />
         <meshStandardMaterial color="#1c1210" roughness={0.9} />
+      </mesh>
+      <mesh position={[0, DOOR_H / 2, 0.095]}>
+        <planeGeometry args={[DOOR_W, DOOR_H]} />
+        <meshBasicMaterial color="#000000" fog={false} />
       </mesh>
       <group ref={hinge} position={[-DOOR_W / 2, 0, 0.1]}>
         <mesh position={[DOOR_W / 2, DOOR_H / 2, 0]} castShadow>
@@ -468,27 +469,27 @@ function Door({
         </mesh>
       </group>
       {showPrompt && (
-        <Html
-          position={[0, DOOR_H + 0.55, 0.2]}
-          center
-          distanceFactor={7}
-          zIndexRange={[5, 0]}
-          style={{ pointerEvents: "none" }}
-        >
-          <div
-            style={{
-              background: "rgba(14,6,12,0.82)",
-              border: "1px solid rgba(211,172,99,0.6)",
-              color: "#f2e4c8",
-              fontFamily: "Cinzel, Georgia, serif",
-              fontSize: "13px",
-              letterSpacing: "0.14em",
-              padding: "7px 13px",
-              whiteSpace: "nowrap",
-              textTransform: "uppercase",
-            }}
-          >
-            {prompt}
+        <Html fullscreen style={{ pointerEvents: "none" }}>
+          <div className={styles.doorPrompt}>
+            <span className={styles.doorSymbol}>✦</span>
+
+            <span className={styles.doorStatus}>
+              {state === "lockedMsg"
+                ? "THE DOOR IS SEALED"
+                : locked
+                  ? "DOOR LOCKED"
+                  : "THE DOOR IS OPEN"}
+            </span>
+
+            <span className={styles.doorAction}>
+              {state === "lockedMsg"
+                ? "A sinister force keeps it shut"
+                : locked
+                  ? "PRESS E TO TRY"
+                  : "PRESS E TO ENTER"}
+            </span>
+
+            <span className={styles.doorSymbol}>✦</span>
           </div>
         </Html>
       )}
@@ -496,6 +497,21 @@ function Door({
   );
 }
 
+function DoorApproach({ x }: { x: number }) {
+  const camera = useThree((s) => s.camera);
+  const goal = useMemo(() => new THREE.Vector3(), []);
+  const turn = useMemo(() => new THREE.Quaternion(), []);
+  const matrix = useMemo(() => new THREE.Matrix4(), []);
+  useFrame((_, delta) => {
+    const k = 1 - Math.exp(-2.6 * Math.min(delta, 0.05));
+    goal.set(x + 0.1, camera.position.y, DOOR_Z + 0.75);
+    camera.position.lerp(goal, k);
+    goal.set(x + 0.1, camera.position.y - 0.1, DOOR_Z - 1);
+    turn.setFromRotationMatrix(matrix.lookAt(camera.position, goal, camera.up));
+    camera.quaternion.slerp(turn, k * 1.6);
+  });
+  return null;
+}
 
 export default function MansionInterior({
   active,
@@ -582,7 +598,7 @@ export default function MansionInterior({
             entered.current = true;
             onEnterRoom();
           }
-        }, 1500);
+        }, 450);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -732,6 +748,7 @@ export default function MansionInterior({
       ))}
 
       <Flashlight enabled={flashlight} />
+      {opening && <DoorApproach x={DOORS.find((d) => !d.locked)!.x} />}
       <FpsControls
         active={active && !opening}
         bounds={BOUNDS}
