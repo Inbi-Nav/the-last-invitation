@@ -1,0 +1,366 @@
+@import url("https://fonts.googleapis.com/css2?family=New+Rocker&family=Nosifer&family=Creepster&family=Cinzel+Decorative:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap");
+
+:root {
+  --font-haunted: "New Rocker", "Cinzel Decorative", Georgia, serif;
+  --font-blood: "Nosifer", "Creepster", cursive;
+  --font-mystery: "Cinzel Decorative", Georgia, serif;
+  --font-whisper: "IM Fell English", Georgia, serif;
+}
+
+.health {
+  position: absolute;
+  right: 1.4rem;
+  bottom: 1.4rem;
+  z-index: 6;
+  width: min(15rem, 40vw);
+  padding: 0.6rem 0.8rem;
+  background: rgba(18, 8, 17, 0.76);
+  border: 1px solid rgba(211, 172, 99, 0.45);
+  border-radius: 2px;
+  font-family: var(--font-mystery);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.4rem;
+  color: #cbb691;
+}
+
+.row b {
+  color: #ffd98a;
+}
+
+.track {
+  height: 0.55rem;
+  background: #1d0b0e;
+  border: 1px solid rgba(120, 30, 36, 0.8);
+}
+
+.fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4d0408, #b3121b);
+  box-shadow: 0 0 8px rgba(190, 20, 30, 0.7);
+  transition: width 0.25s ease-out;
+}
+
+.health small {
+  display: block;
+  margin-top: 0.4rem;
+  color: #9d8a6b;
+  font-size: 0.6rem;
+}
+
+.crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+  width: 18px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(255, 232, 190, 0.8);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.crosshair::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  width: 2px;
+  height: 2px;
+  background: #fff1cf;
+}
+
+.damage,
+.critical {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 35%,
+    rgba(150, 0, 8, 0.75) 100%
+  );
+}
+
+.damage {
+  animation: flash 0.9s ease-out forwards;
+}
+
+.critical {
+  opacity: 0.4;
+  animation: pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes flash {
+  from {
+    opacity: 1;
+    background-color: rgba(120, 0, 0, 0.35);
+  }
+  to {
+    opacity: 0;
+    background-color: transparent;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.75;
+  }
+}
+
+.subtitle,
+.notice {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  width: max-content;
+  max-width: 80vw;
+  box-sizing: border-box;
+  text-align: center;
+  pointer-events: none;
+}
+
+.subtitle {
+  bottom: 6.8rem;
+  font-family: var(--font-whisper);
+  font-style: italic;
+  color: #ff9d8f;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  text-shadow:
+    0 0 6px #000,
+    0 2px 2px #000;
+}
+
+.notice {
+  top: 62%;
+  font-family: var(--font-mystery);
+  padding: 0.6rem 1rem;
+  background: rgba(18, 8, 17, 0.78);
+  border: 1px solid rgba(211, 172, 99, 0.55);
+  font-size: 0.72rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.gameover {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(40, 0, 6, 0.62),
+    rgba(4, 0, 3, 0.94)
+  );
+  animation: appear 1.2s ease both;
+}
+
+.gameover h2 {
+  margin: 0;
+  font-family: var(--font-blood);
+  font-weight: 400;
+  color: #c3151d;
+  font-size: clamp(2.4rem, 8vw, 5rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow:
+    0 3px 0 #35070b,
+    0 0 24px rgba(160, 0, 10, 0.8);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.8rem;
+}
+
+.actions button {
+  padding: 0.75rem 1.4rem;
+  background: rgba(18, 8, 17, 0.85);
+  border: 1px solid rgba(211, 172, 99, 0.6);
+  border-radius: 2px;
+  color: #f2e4c8;
+  font: inherit;
+  font-family: var(--font-mystery);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.actions button:hover,
+.actions button:focus-visible {
+  border-color: #ffd98a;
+  color: #ffd98a;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.reach {
+  border-color: #ff3b30;
+  box-shadow: 0 0 8px #ff3b30;
+}
+
+.boss {
+  position: absolute;
+  top: 1.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  width: min(26rem, 56vw);
+  font-family: var(--font-haunted);
+  font-size: 0.72rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 4px #000;
+  pointer-events: none;
+}
+
+.boss .track {
+  height: 0.8rem;
+}
+
+.struck {
+  animation: struck 0.35s ease-out;
+}
+
+@keyframes struck {
+  0% {
+    filter: brightness(3);
+    transform: translateX(-5px);
+  }
+  35% {
+    transform: translateX(4px);
+  }
+  100% {
+    filter: none;
+    transform: none;
+  }
+}
+
+.hitmark {
+  position: absolute;
+  top: 40%;
+  left: 54%;
+  z-index: 5;
+  color: #ffd98a;
+  font-family: var(--font-blood);
+  font-size: 1.5rem;
+  text-shadow: 0 0 6px #000;
+  pointer-events: none;
+  animation: floatUp 0.7s ease-out forwards;
+}
+
+@keyframes floatUp {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-2.2rem);
+  }
+}
+
+.reachHint,
+.victory {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  white-space: nowrap;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.reachHint {
+  top: 56%;
+  color: #ffd98a;
+  font-family: var(--font-mystery);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-shadow: 0 0 6px #000;
+}
+
+.victory {
+  top: 27%;
+  z-index: 10;
+  width: min(90vw, 760px);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+
+  padding: 35px 20px;
+  text-align: center;
+  pointer-events: none;
+
+  background: radial-gradient(ellipse, rgba(38, 0, 7, 0.85), transparent 75%);
+
+  animation: victoryReveal 1.8s ease-out both;
+}
+
+.victoryTitle {
+  margin: 0;
+
+  font-family: var(--font-haunted);
+  font-size: clamp(45px, 8vw, 90px);
+  font-weight: 400;
+
+  color: #b72b33;
+
+  text-shadow:
+    0 3px 0 #35070b,
+    0 5px 12px #000,
+    0 0 30px rgba(170, 0, 0, 0.8);
+
+  letter-spacing: 0.02em;
+}
+
+.victorySubtitle {
+  margin: 0;
+
+  font-family: var(--font-mystery);
+  font-size: clamp(10px, 1.5vw, 15px);
+  letter-spacing: 0.22em;
+  color: #c7a679;
+}
+
+.victoryOrnament {
+  font-size: 20px;
+  color: #8a633b;
+  text-shadow: 0 0 15px #520000;
+}
+
+@keyframes victoryReveal {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 25px) scale(1.12);
+    filter: blur(8px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+    filter: blur(0);
+  }
+}

@@ -1,20 +1,16 @@
-import { useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import FpsControls, { type MoveLimits } from "./fpsControls";
+import FpsControls from "./fpsControls";
+import { pushOut } from "../../game/room1/combat";
+import { room1 } from "../../game/room1/store";
+import Atmosphere from "./room1/Atmosphere";
+import Encounter from "./room1/Encounter";
+import { BOUNDS, SPAWN } from "./room1/layout";
+import RoomProps from "./room1/RoomProps";
+import RoomShell from "./room1/RoomShell";
+import { usePointerLocked, useRoom1 } from "./room1/Room1Hud";
 
-const ROOM = { w: 10, d: 10, h: 3.4 };
-const SPAWN = {
-  x: 0,
-  z: 3.2,
-  lookAt: [0, 1.4, -3] as [number, number, number],
-};
-const BOUNDS: MoveLimits = {
-  minX: -ROOM.w / 2 + 0.4,
-  maxX: ROOM.w / 2 - 0.4,
-  minZ: -ROOM.d / 2 + 0.4,
-  maxZ: ROOM.d / 2 - 0.4,
-};
 const floorAt = () => 0;
 
 function Flashlight({ enabled }: { enabled: boolean }) {
@@ -36,35 +32,13 @@ function Flashlight({ enabled }: { enabled: boolean }) {
         ref={light}
         target={target}
         color="#fff3db"
-        intensity={enabled ? 420 : 0}
+        intensity={enabled ? 70 : 0}
         distance={28}
         angle={0.57}
         penumbra={0.45}
         decay={1.4}
       />
     </>
-  );
-}
-
-function FlickerLight() {
-  const light = useRef<THREE.PointLight>(null);
-  useFrame(({ clock }) => {
-    if (!light.current) return;
-    const t = clock.elapsedTime;
-    light.current.intensity =
-      1.1 +
-      Math.sin(t * 13.7) * 0.18 +
-      Math.sin(t * 3.1) * 0.22 +
-      (Math.random() < 0.02 ? -0.6 : 0);
-  });
-  return (
-    <pointLight
-      ref={light}
-      position={[0, 2.6, -1]}
-      color="#ffb066"
-      distance={9}
-      decay={1.6}
-    />
   );
 }
 
@@ -113,135 +87,103 @@ function Candle({ position }: { position: [number, number, number] }) {
       <pointLight
         position={[0, 0.36, 0]}
         color="#ff9a3c"
-        intensity={0.55}
-        distance={2.4}
+        intensity={1.6}
+        distance={3}
         decay={1.7}
       />
       <mesh position={[0, 0.36, 0]}>
         <sphereGeometry args={[0.035, 8, 8]} />
-        <meshBasicMaterial color="#ffd27a" />
+        <meshBasicMaterial color="#ffd27a" toneMapped={false} />
       </mesh>
     </group>
   );
 }
 
+function FirstFrames({ onDrawn }: { onDrawn: () => void }) {
+  const frames = useRef(0);
+  useFrame(() => {
+    if (frames.current < 0) return;
+    if (++frames.current >= 6) {
+      frames.current = -1;
+      onDrawn();
+    }
+  });
+  return null;
+}
+
 export default function HauntedRoom({
   active,
   flashlight,
+  onReady,
 }: {
   active: boolean;
   flashlight: boolean;
+  onReady: () => void;
 }) {
-  const floorTex = useMemo(() => {
-    const c = document.createElement("canvas");
-    c.width = c.height = 256;
-    const g = c.getContext("2d")!;
-    g.fillStyle = "#241a16";
-    g.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 900; i++) {
-      g.fillStyle = `rgba(0,0,0,${Math.random() * 0.25})`;
-      g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
-    }
-    const t = new THREE.CanvasTexture(c);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(4, 4);
-    return t;
-  }, []);
+  const { status, run } = useRoom1();
+  const locked = usePointerLocked();
+  const [drawn, setDrawn] = useState(false);
+  const clownAt = useRef<THREE.Vector3 | null>(null);
+  const over = status === "gameover";
+
+  useEffect(() => () => room1.reset(), []);
+
+  useEffect(() => {
+    if (over) document.exitPointerLock?.();
+  }, [over]);
+
+  useEffect(() => {
+    if (!active) return;
+    const id = window.setTimeout(() => {
+      if (document.pointerLockElement)
+        document.dispatchEvent(new Event("pointerlockchange"));
+    }, 60);
+    return () => window.clearTimeout(id);
+  }, [active, run]);
+
+  const keepOffClown = (position: THREE.Vector3) => {
+    const clown = clownAt.current;
+    if (!clown) return;
+    const next = pushOut(position.x, position.z, clown.x, clown.z);
+    position.x = next.x;
+    position.z = next.z;
+  };
 
   return (
     <>
-      <color attach="background" args={["#050308"]} />
-      <fog attach="fog" args={["#050308", 3, 14]} />
-      <ambientLight color="#4a3a66" intensity={0.22} />
-      <FlickerLight />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[ROOM.w, ROOM.d]} />
-        <meshStandardMaterial map={floorTex} color="#6b5a4c" roughness={0.95} />
-      </mesh>
-      <mesh position={[0, ROOM.h, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[ROOM.w, ROOM.d]} />
-        <meshStandardMaterial color="#181018" roughness={1} />
-      </mesh>
-      <mesh position={[0, ROOM.h / 2, -ROOM.d / 2]}>
-        <planeGeometry args={[ROOM.w, ROOM.h]} />
-        <meshStandardMaterial color="#2a1e22" roughness={1} />
-      </mesh>
-      <mesh position={[0, ROOM.h / 2, ROOM.d / 2]} rotation={[0, Math.PI, 0]}>
-        <planeGeometry args={[ROOM.w, ROOM.h]} />
-        <meshStandardMaterial color="#2a1e22" roughness={1} />
-      </mesh>
-      <mesh
-        position={[-ROOM.w / 2, ROOM.h / 2, 0]}
-        rotation={[0, Math.PI / 2, 0]}
-      >
-        <planeGeometry args={[ROOM.d, ROOM.h]} />
-        <meshStandardMaterial color="#2a1e22" roughness={1} />
-      </mesh>
-      <mesh
-        position={[ROOM.w / 2, ROOM.h / 2, 0]}
-        rotation={[0, -Math.PI / 2, 0]}
-      >
-        <planeGeometry args={[ROOM.d, ROOM.h]} />
-        <meshStandardMaterial color="#2a1e22" roughness={1} />
-      </mesh>
-      <group position={[-3.4, 1.5, -4.85]}>
-        <mesh>
-          <boxGeometry args={[1.6, 2.2, 0.08]} />
-          <meshStandardMaterial color="#1a1418" />
-        </mesh>
-        <mesh position={[0, 0, 0.06]}>
-          <planeGeometry args={[1.3, 1.9]} />
-          <meshStandardMaterial
-            color="#0c0c14"
-            metalness={0.9}
-            roughness={0.25}
+      <Atmosphere flashlight={flashlight} /> <RoomShell />
+      <Suspense fallback={null}>
+        <RoomProps />
+        {status !== "loading" && !drawn && (
+          <FirstFrames
+            onDrawn={() => {
+              setDrawn(true);
+              onReady();
+            }}
           />
-        </mesh>
-      </group>
-      <Candle position={[-4.2, 0, -3.5]} />
-      <Candle position={[4.3, 0, -2.2]} />
-      <Candle position={[3.6, 0, 3.6]} />
-      <Candle position={[-3.8, 0, 3.2]} />
-      <GhostFigure position={[-2.6, 1.05, -3.4]} />
-      <GhostFigure position={[2.9, 1.05, -4.0]} />
-      {(
-        [
-          [-1.8, -1.5, 0.6, 0],
-          [1.4, -2.6, -0.9, 0.5],
-          [0.4, 2.2, 2.2, 0],
-        ] as const
-      ).map(([x, z, ry, tilt], i) => (
-        <group key={i} position={[x, 0, z]} rotation={[tilt, ry, 0]}>
-          <mesh position={[0, 0.45, 0]}>
-            <boxGeometry args={[0.45, 0.06, 0.45]} />
-            <meshStandardMaterial color="#3a2a20" />
-          </mesh>
-          <mesh position={[0, 0.75, -0.2]}>
-            <boxGeometry args={[0.45, 0.6, 0.05]} />
-            <meshStandardMaterial color="#3a2a20" />
-          </mesh>
-          {(
-            [
-              [-0.19, -0.19],
-              [0.19, -0.19],
-              [-0.19, 0.19],
-              [0.19, 0.19],
-            ] as const
-          ).map(([lx, lz], j) => (
-            <mesh key={j} position={[lx, 0.22, lz]}>
-              <cylinderGeometry args={[0.03, 0.03, 0.44, 6]} />
-              <meshStandardMaterial color="#2c2018" />
-            </mesh>
-          ))}
-        </group>
-      ))}
+        )}
+      </Suspense>
+      <Candle position={[-4.7, 0, -3.5]} />
+      <Candle position={[4.8, 0, -1.9]} />
+      <Candle position={[3.2, 0, 4.7]} />
+      <Candle position={[-4.4, 0, 3]} />
       <Flashlight enabled={flashlight} />
-      <FpsControls
-        active={active}
-        bounds={BOUNDS}
-        floorAt={floorAt}
-        spawn={SPAWN}
-      />
+      <group key={run}>
+        <Encounter
+          active={active}
+          locked={locked}
+          warm={!drawn}
+          status={status}
+          clownAt={clownAt}
+        />
+        <FpsControls
+          active={active && !over}
+          bounds={BOUNDS}
+          floorAt={floorAt}
+          spawn={SPAWN}
+          onFrame={keepOffClown}
+        />
+      </group>
     </>
   );
 }
