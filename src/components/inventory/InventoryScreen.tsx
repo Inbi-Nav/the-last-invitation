@@ -1,7 +1,12 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
-import { GRID_SLOTS, ITEMS } from "../../data/items";
+import { GRID_SLOTS, ITEMS, SPECIAL_KEY, type ItemDef } from "../../data/items";
+import { useGLTF } from "@react-three/drei";
+import { progress, type Bag } from "../../game/progress/store";
+import AssetBoundary from "../shared/AssetBoundary";
+import { PUZZLE_MODEL, puzzlePiece, standUp } from "../shared/props";
+import { useProgress } from "../shared/useProgress";
 import { useAmbience } from "../../audio/useSound";
 import GhostLayer from "../lobby/GhostLayer";
 import HallBackdrop from "../scene/HallBackdrop";
@@ -10,7 +15,7 @@ import { Divider, Gem, GothicPanel, IconButton } from "../ui/Gothic";
 import { IconBack, IconBan, IconBriefcase, IconGear } from "../ui/icons";
 import SettingsModal from "../ui/SettingsModal";
 import ItemPreview from "./ItemPreview";
-import { renderThumbnails, useItemPieces } from "./itemPieces";
+import { renderThumbnails, useItemPieces, type ItemPiece } from "./itemPieces";
 import styles from "./InventoryScreen.module.css";
 
 const INVENTORY_CAM: CamCfg = {
@@ -19,11 +24,23 @@ const INVENTORY_CAM: CamCfg = {
   fov: 55,
 };
 
+function owned(item: ItemDef, bag: Bag) {
+  if (item.id === "vial") return bag.potions;
+  if (item.id === "key") return Number(bag.roomKey);
+  if (item.id === "letter") return Number(bag.note);
+  if (item.id === SPECIAL_KEY.id) return Number(bag.specialKey);
+  return 0;
+}
+
 function Slots({
+  items,
+  bag,
   thumbs,
   selected,
   onSelect,
 }: {
+  items: ItemDef[];
+  bag: Bag;
   thumbs: string[] | null;
   selected: number;
   onSelect: (i: number) => void;
@@ -31,7 +48,7 @@ function Slots({
   return (
     <ul className={styles.grid} role="listbox" aria-label="Items">
       {Array.from({ length: GRID_SLOTS }, (_, i) => {
-        const item = ITEMS[i];
+        const item = items[i];
         if (!item)
           return (
             <li
@@ -49,6 +66,9 @@ function Slots({
               ) : (
                 <span className={styles.shimmer} />
               )}
+              {owned(item, bag) > 0 && (
+                <span className={styles.owned}>×{owned(item, bag)}</span>
+              )}
             </button>
           </li>
         );
@@ -59,6 +79,27 @@ function Slots({
 
 function Items() {
   const pieces = useItemPieces();
+  const { bag } = useProgress();
+  if (!bag.specialKey) return <Collection pieces={pieces} />;
+  return (
+    <AssetBoundary label="special key" fallback={<Collection pieces={pieces} />}>
+      <WithSpecialKey pieces={pieces} />
+    </AssetBoundary>
+  );
+}
+
+function WithSpecialKey({ pieces }: { pieces: ItemPiece[] }) {
+  const { scene } = useGLTF(PUZZLE_MODEL);
+  const all = useMemo(() => {
+    const piece = puzzlePiece(scene, "specialKey");
+    return [...pieces, { ...piece, material: standUp(piece).material }];
+  }, [pieces, scene]);
+  return <Collection pieces={all} />;
+}
+
+function Collection({ pieces }: { pieces: ItemPiece[] }) {
+  const { bag, claimed } = useProgress();
+  const items = pieces.length > SPECIAL_KEY.piece ? [...ITEMS, SPECIAL_KEY] : ITEMS;
   const [selected, setSelected] = useState(0);
   const [thumbs, setThumbs] = useState<string[] | null>(null);
 
@@ -67,7 +108,7 @@ function Items() {
     return () => window.clearTimeout(id);
   }, [pieces]);
 
-  const item = ITEMS[selected];
+  const item = items[selected] ?? items[0];
   const piece = pieces[item.piece];
 
   return (
@@ -77,7 +118,21 @@ function Items() {
           <IconBriefcase size={22}/>
           <span>Items</span>
         </div>
-        <Slots thumbs={thumbs} selected={selected} onSelect={setSelected} />
+        <Slots items={items} bag={bag} thumbs={thumbs} selected={selected} onSelect={setSelected} />
+        {Object.keys(claimed).length > 0 && (
+          <button
+            type="button"
+            className={styles.reset}
+            onClick={() => {
+              if (window.confirm("Forget every collected item, so the rewards can be won again?")) {
+                setSelected(0);
+                progress.wipe();
+              }
+            }}
+          >
+            Reset progress
+          </button>
+        )}
       </GothicPanel>
 
       <GothicPanel className={styles.details}>
@@ -99,6 +154,9 @@ function Items() {
 
         <Divider className={styles.rule}/>
         <p className={styles.desc}>{item.description}</p>
+        {owned(item, bag) > 0 && (
+          <p className={styles.inBag}>In your bag: {owned(item, bag)}</p>
+        )}
 
         <button type="button" className={styles.useBtn} disabled aria-disabled="true">
           <IconBan size={22}/>

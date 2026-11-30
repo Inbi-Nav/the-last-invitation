@@ -90,6 +90,17 @@ export const ITEMS: ItemDef[] = [
   },
 ];
 
+/** Appears only once it has been won in Room 2. Its piece follows the ten above. */
+export const SPECIAL_KEY: ItemDef = {
+  id: "special-key",
+  piece: 10,
+  name: "Special Key",
+  kind: "Key Item",
+  rarity: 3,
+  description:
+    "A jewelled golden key taken from the haunted chase. No door you have seen will accept it. Not yet.",
+};
+
 export const GRID_SLOTS = 12;
 export const ITEMS_MODEL = "/props/inventory-props.glb";
 export const ITEMS_PIECE_COUNT = 10;

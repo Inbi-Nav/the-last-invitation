@@ -372,3 +372,32 @@ button.slot:focus-visible {
     font-size: 0.7rem;
   }
 }
+button.slot .owned {
+  position: absolute;
+  right: 0.2rem;
+  bottom: 0.1rem;
+  font-size: 0.68rem;
+  color: #ffd98a;
+  text-shadow: 0 0 4px #000;
+}
+
+.inBag {
+  margin: 0.4rem 0 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9fd39a;
+}
+
+.reset {
+  margin-top: 0.6rem;
+  background: none;
+  border: 1px solid rgba(211, 172, 99, 0.4);
+  color: #cbb691;
+  font: inherit;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.7rem;
+  cursor: pointer;
+}
