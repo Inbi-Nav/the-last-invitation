@@ -71,14 +71,12 @@ export function splitMesh(mesh: THREE.Mesh, count: number, rowSplitZ: number): M
     owner.set(root, best);
   }
 
-  // 4. order: row by row, left to right
   const ordered = [...mains].sort((a, b) => {
     const ca = centres.get(a)!, cb = centres.get(b)!;
     const ra = ca.z < rowSplitZ ? 0 : 1, rb = cb.z < rowSplitZ ? 0 : 1;
     return ra !== rb ? ra - rb : ca.x - cb.x;
   });
 
-  // 5. build one geometry per piece
   const remap = new Int32Array(nv);
   return ordered.map((root) => {
     remap.fill(-1);
@@ -115,7 +113,6 @@ export function splitMesh(mesh: THREE.Mesh, count: number, rowSplitZ: number): M
   });
 }
 
-/** Finds the single mesh in a loaded GLB scene. */
 export function firstMesh(scene: THREE.Object3D): THREE.Mesh {
   let found: THREE.Mesh | null = null;
   scene.traverse((o) => {
@@ -126,7 +123,6 @@ export function firstMesh(scene: THREE.Object3D): THREE.Mesh {
 }
 
 const cache = new Map<string, MeshPiece[]>();
-/** Splits once per (url, count) and reuses the result. */
 export function splitCached(url: string, scene: THREE.Object3D, count: number, rowSplitZ: number) {
   const key = `${url}:${count}`;
   let hit = cache.get(key);

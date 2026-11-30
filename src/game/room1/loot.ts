@@ -1,4 +1,3 @@
-/** Treasure chest and Room 2 doorway state shared by the 3D room and the HUD. */
 export type Focus = "chest" | "door" | null;
 
 export const CHEST_DELAY = 3.2;
@@ -11,7 +10,6 @@ const CHEST_SPOTS: Array<[number, number]> = [
   [0, -1.2], [-2.2, 1.2], [1.9, -1.9], [0, 1.7],
 ];
 
-/** A clear patch of floor away from both the fallen clown and the player. */
 export function chestSpot(clown: { x: number; z: number } | null, player: { x: number; z: number }) {
   const clearance = ([x, z]: [number, number]) =>
     Math.min(
@@ -24,7 +22,6 @@ export function chestSpot(clown: { x: number; z: number } | null, player: { x: n
   );
 }
 
-/** Is the player close enough to the target and roughly facing it? */
 export function canUse(
   px: number, pz: number, fx: number, fz: number,
   tx: number, tz: number, reach: number,

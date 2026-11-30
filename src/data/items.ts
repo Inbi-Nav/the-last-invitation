@@ -36,7 +36,7 @@ export const ITEMS: ItemDef[] = [
     id: "letter", 
     piece: 1, 
     name: "Sealed Letter", 
-    kind: "Document", 
+    kind: "Clue", 
     rarity: 3, 
     description: "A cream envelope closed with crimson wax. Your name is written on it in an unfamiliar, patient hand." 
   },
@@ -90,7 +90,6 @@ export const ITEMS: ItemDef[] = [
   },
 ];
 
-/** Appears only once it has been won in Room 2. Its piece follows the ten above. */
 export const SPECIAL_KEY: ItemDef = {
   id: "special-key",
   piece: 10,

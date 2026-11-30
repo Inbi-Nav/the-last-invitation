@@ -33,15 +33,15 @@ export default function InstructionsPanel({
             </li>
             <li>
               <b>Mouse</b>
-              <span>Look behind you… if you dare</span>
+              <span>Look around</span>
             </li>
             <li>
               <b>Shift</b>
-              <span>Run — when it gets closer</span>
+              <span>Run</span>
             </li>
             <li>
               <b>E</b>
-              <span>Try the doors upstairs</span>
+              <span>Open doors and chests, take things</span>
             </li>
             <li>
               <b>Left click</b>
@@ -50,6 +50,14 @@ export default function InstructionsPanel({
             <li>
               <b>Right click / Q</b>
               <span>Punch him when he is close</span>
+            </li>
+            <li>
+              <b>H</b>
+              <span>Drink a saved health potion</span>
+            </li>
+            <li>
+              <b>W A S D / Space</b>
+              <span>Drive and brake in the chase</span>
             </li>
             <li>
               <b>F</b>
