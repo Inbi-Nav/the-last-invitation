@@ -10,8 +10,20 @@ import EntranceTransition from "./EntranceTransition";
 import MansionInterior from "./MansionInterior";
 import HauntedRoom from "./HauntedRoom";
 import Room1Hud from "./room1/Room1Hud";
+import Room2, { preloadRoom2 } from "./room2/Room2";
+import Room2Hud, { useRoom2 } from "./room2/Room2Hud";
+import BagHud from "../shared/BagHud";
+import { PUZZLE_MODEL } from "../shared/props";
+import { HALL_DOOR_MODEL } from "../shared/hallDoor";
+import { progress } from "../../game/progress/store";
+import { room1 } from "../../game/room1/store";
+import { loot } from "../../game/room1/loot";
+import { room2 } from "../../game/room2/store";
+import { ITEMS_MODEL } from "../../data/items";
+import { useGLTF } from "@react-three/drei";
 import { loadClown } from "./room1/loadClown";
 import { ROOM1_SAMPLES } from "../../game/room1/lines";
+import { ROOM2_SAMPLES } from "../../game/room2/samples";
 import GameStorm from "./GameStorm";
 import GhostFigures from "./GhostFigures";
 import InstructionsPanel from "./InstructionsPanel";
@@ -27,12 +39,19 @@ type Phase =
   | "arrived"
   | "interior"
   | "exploring"
-  | "room";
+  | "room"
+  | "room2";
+
+const startAtRoom2 = () =>
+  import.meta.env.DEV &&
+  new URLSearchParams(window.location.search).get("room") === "2";
 
 export default function GameScreen({ onExit }: { onExit: () => void }) {
-  const [phase, setPhase] = useState<Phase>("loading");
+  const [phase, setPhase] = useState<Phase>(() =>
+    startAtRoom2() ? "room2" : "loading",
+  );
   const [whiteIn, setWhiteIn] = useState(false);
-  const [revealed, setRevealed] = useState(false);
+  const [revealed, setRevealed] = useState(startAtRoom2);
   const [showInstructions, setShowInstructions] = useState(false);
   const [instructionsMode, setInstructionsMode] = useState<"start" | "back">(
     "start",
@@ -43,14 +62,54 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
   const storm = useRef(createStorm());
 
   const inside =
-    phase === "interior" || phase === "exploring" || phase === "room";
-  useAmbience(phase === "room" ? "room1" : inside ? "interior" : "exterior");
+    phase === "interior" ||
+    phase === "exploring" ||
+    phase === "room" ||
+    phase === "room2";
+  const { status: chase } = useRoom2();
+  const won = chase === "victory" || chase === "onfoot";
+  useAmbience(
+    phase === "room2"
+      ? won
+        ? "victory"
+        : "room2"
+      : phase === "room"
+        ? "room1"
+        : inside
+          ? "interior"
+          : "exterior",
+  );
+
+  useEffect(() => {
+    progress.wipe();
+    room1.reset();
+    room2.reset();
+    loot.reset();
+  }, []);
+
+  const exitToLobby = useCallback(() => {
+    progress.wipe();
+    room1.reset();
+    room2.reset();
+    loot.reset();
+    onExit();
+  }, [onExit]);
+
+  useEffect(() => {
+    if (phase === "room2") void sound.preload(ROOM2_SAMPLES);
+  }, [phase]);
 
   useEffect(() => {
     if (!inside) return;
     void loadClown();
     void sound.preload(ROOM1_SAMPLES);
+    useGLTF.preload(PUZZLE_MODEL);
+    useGLTF.preload(ITEMS_MODEL);
   }, [inside]);
+
+  useEffect(() => {
+    if (phase === "arrived") useGLTF.preload(HALL_DOOR_MODEL);
+  }, [phase]);
 
   const roomTimers = useRef<number[]>([]);
   useEffect(
@@ -90,14 +149,15 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     if (!inside || menuOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === "KeyF") setFlashlight((v) => !v);
+      if (e.code === "KeyF" && !(e.target instanceof HTMLInputElement))
+        setFlashlight((v) => !v);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [inside, menuOpen]);
 
   const fpsActive =
-    (phase === "exploring" || phase === "room") &&
+    (phase === "exploring" || phase === "room" || phase === "room2") &&
     !menuOpen &&
     !showInstructions &&
     !roomFade;
@@ -118,6 +178,20 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
       }, 600),
       window.setTimeout(() => setRoomFade(false), 5000),
     ];
+  }, []);
+
+  const enterRoom2 = useCallback(() => {
+    setRoomFade(true);
+    roomTimers.current.forEach((id) => window.clearTimeout(id));
+    roomTimers.current = [
+      window.setTimeout(() => setPhase("room2"), 600),
+      window.setTimeout(() => setRoomFade(false), 9000),
+    ];
+  }, []);
+
+  const onRoom2Ready = useCallback(() => {
+    roomTimers.current.forEach((id) => window.clearTimeout(id));
+    setRoomFade(false);
   }, []);
 
   return (
@@ -156,6 +230,15 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
               active={fpsActive}
               flashlight={flashlight}
               onReady={onRoomReady}
+              onEnterRoom2={enterRoom2}
+              onDoorShown={preloadRoom2}
+            />
+          )}
+          {phase === "room2" && (
+            <Room2
+              active={fpsActive}
+              flashlight={flashlight}
+              onReady={onRoom2Ready}
             />
           )}
         </Suspense>
@@ -190,7 +273,13 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
         }}
       />
 
-      {phase === "room" && <Room1Hud active={fpsActive} onExit={onExit} />}
+      {phase === "room" && <Room1Hud active={fpsActive} onExit={exitToLobby} />}
+      {phase === "room2" && (
+        <Room2Hud active={fpsActive} onExit={exitToLobby} />
+      )}
+      {(phase === "room" || phase === "room2") && (
+        <BagHud canDrink={fpsActive} />
+      )}
 
       {showInstructions && !menuOpen && (
         <InstructionsPanel onStart={dismissInstructions} />
@@ -198,7 +287,7 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
 
       {inside && (
         <div className={styles.equipment}>
-          <span>Flashlight</span>
+          <span>{phase === "room2" && !won ? "Headlights" : "Flashlight"}</span>
           <b>{flashlight ? "ON" : "OFF"}</b>
           <em>[F]</em>
         </div>
@@ -224,7 +313,7 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
             setInstructionsMode("back");
             setShowInstructions(true);
           }}
-          onExit={onExit}
+          onExit={exitToLobby}
         />
       )}
     </div>

@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
-import { Html, useTexture } from "@react-three/drei";
+import { Html, useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import FpsControls, { type MoveLimits } from "./fpsControls";
 import { sound } from "../../audio/SoundEngine";
 import styles from "./DoorPrompt.module.css";
+import AssetBoundary from "../shared/AssetBoundary";
+import { HALL_DOOR_MODEL, LEAF, hallDoor } from "../shared/hallDoor";
 const HALL = { minX: -8, maxX: 8, minZ: -9, maxZ: 8, h: 6 };
 const STAIR = { baseZ: 1.5, topZ: -4.5, topY: 3, halfW: 1.5 };
 const LANDING_Z = STAIR.topZ;
@@ -402,39 +404,64 @@ const DOORS: { id: DoorId; x: number; locked: boolean }[] = [
 const DOOR_W = 1.3;
 const DOOR_H = 2.4;
 const DOOR_Z = HALL.minZ + 0.08;
+const SWING = THREE.MathUtils.degToRad(100);
+/** Model units to metres; the depth is squashed so the frame sits against the wall. */
+const MODEL_SCALE = 4.75;
+const MODEL_DEPTH = 3.1;
 
-function Door({
-  x,
-  locked,
-  state,
-  opening,
-  showPrompt,
-}: {
-  x: number;
-  locked: boolean;
-  state: "idle" | "lockedMsg";
-  opening: boolean;
-  showPrompt: boolean;
-}) {
+/** Eases a hinge towards open or closed. */
+function useSwing(open: boolean, openAngle: number) {
   const hinge = useRef<THREE.Group>(null);
   const angle = useRef(0);
 
   useFrame((_, delta) => {
     if (!hinge.current) return;
-    const target = opening ? -THREE.MathUtils.degToRad(100) : 0;
+    const target = open ? openAngle : 0;
     angle.current = THREE.MathUtils.damp(angle.current, target, 4.5, delta);
     hinge.current.rotation.y = angle.current;
   });
 
-  const prompt =
-    state === "lockedMsg"
-      ? "Door Locked"
-      : locked
-        ? "Locked"
-        : "Unlocked — Press E to Enter";
+  return hinge;
+}
+
+/** The carved door from the interior model. Its handle is on the left, so it hinges right. */
+function ModelDoor({ opening }: { opening: boolean }) {
+  const { scene } = useGLTF(HALL_DOOR_MODEL);
+  const door = useMemo(() => hallDoor(scene), [scene]);
+  const hinge = useSwing(opening, SWING);
+
+  const scale = [MODEL_SCALE, MODEL_SCALE, MODEL_DEPTH] as const;
+
+  // The hinge is outside the scaled groups so the open panel is not skewed.
+  return (
+    <>
+      <group scale={scale}>
+        <mesh geometry={door.frame} material={door.material} />
+        {/* The darkness seen through the doorway. */}
+        <mesh position={[(LEAF.left + LEAF.right) / 2, LEAF.top / 2, LEAF.back]}>
+          <planeGeometry args={[LEAF.right - LEAF.left, LEAF.top]} />
+          <meshBasicMaterial color="#000000" fog={false} />
+        </mesh>
+      </group>
+      <group ref={hinge} position={[LEAF.right * MODEL_SCALE, 0, 0]}>
+        <group scale={scale}>
+          <mesh
+            geometry={door.leaf}
+            material={door.material}
+            position={[-LEAF.right, 0, 0]}
+          />
+        </group>
+      </group>
+    </>
+  );
+}
+
+/** Plain stand-in while the model loads, or if it cannot be used. */
+function PlainDoor({ locked, opening }: { locked: boolean; opening: boolean }) {
+  const hinge = useSwing(opening, -SWING);
 
   return (
-    <group position={[x, DOOR_Y, DOOR_Z]}>
+    <>
       <mesh position={[0, DOOR_H / 2, 0]}>
         <boxGeometry args={[DOOR_W + 0.24, DOOR_H + 0.14, 0.18]} />
         <meshStandardMaterial color="#1c1210" roughness={0.9} />
@@ -468,6 +495,32 @@ function Door({
           />
         </mesh>
       </group>
+    </>
+  );
+}
+
+function Door({
+  x,
+  locked,
+  state,
+  opening,
+  showPrompt,
+}: {
+  x: number;
+  locked: boolean;
+  state: "idle" | "lockedMsg";
+  opening: boolean;
+  showPrompt: boolean;
+}) {
+  const plain = <PlainDoor locked={locked} opening={opening} />;
+
+  return (
+    <group position={[x, DOOR_Y, DOOR_Z]}>
+      <AssetBoundary label="hall door" fallback={plain}>
+        <Suspense fallback={plain}>
+          <ModelDoor opening={opening} />
+        </Suspense>
+      </AssetBoundary>
       {showPrompt && (
         <Html fullscreen style={{ pointerEvents: "none" }}>
           <div className={styles.doorPrompt}>

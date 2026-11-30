@@ -1,7 +1,16 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import FpsControls from "./fpsControls";
+import { CHEST_RADIUS, loot } from "../../game/room1/loot";
+import Loot from "./room1/Loot";
 import { pushOut } from "../../game/room1/combat";
 import { room1 } from "../../game/room1/store";
 import Atmosphere from "./room1/Atmosphere";
@@ -13,7 +22,7 @@ import { usePointerLocked, useRoom1 } from "./room1/Room1Hud";
 
 const floorAt = () => 0;
 
-function Flashlight({ enabled }: { enabled: boolean }) {
+export function Flashlight({ enabled }: { enabled: boolean }) {
   const camera = useThree((s) => s.camera);
   const light = useRef<THREE.SpotLight>(null);
   const target = useMemo(() => new THREE.Object3D(), []);
@@ -39,41 +48,6 @@ function Flashlight({ enabled }: { enabled: boolean }) {
         decay={1.4}
       />
     </>
-  );
-}
-
-function GhostFigure({ position }: { position: [number, number, number] }) {
-  const body = useRef<THREE.Mesh>(null);
-  useFrame(({ clock }) => {
-    if (!body.current) return;
-    const t = clock.elapsedTime;
-    body.current.position.y = Math.sin(t * 0.8) * 0.08;
-    const material = body.current.material as THREE.MeshStandardMaterial;
-    material.opacity = 0.16 + Math.abs(Math.sin(t * 0.5)) * 0.14;
-  });
-  return (
-    <group position={position}>
-      <mesh ref={body}>
-        <capsuleGeometry args={[0.26, 1.1, 4, 10]} />
-        <meshStandardMaterial
-          color="#cfd6ff"
-          transparent
-          opacity={0.22}
-          emissive="#8899ff"
-          emissiveIntensity={0.4}
-        />
-      </mesh>
-      <mesh position={[0, 0.85, 0]}>
-        <sphereGeometry args={[0.22, 12, 12]} />
-        <meshStandardMaterial
-          color="#e8ecff"
-          transparent
-          opacity={0.28}
-          emissive="#aabbff"
-          emissiveIntensity={0.5}
-        />
-      </mesh>
-    </group>
   );
 }
 
@@ -115,16 +89,24 @@ export default function HauntedRoom({
   active,
   flashlight,
   onReady,
+  onEnterRoom2,
+  onDoorShown,
 }: {
   active: boolean;
   flashlight: boolean;
   onReady: () => void;
+  onEnterRoom2: () => void;
+  onDoorShown: () => void;
 }) {
   const { status, run } = useRoom1();
   const locked = usePointerLocked();
   const [drawn, setDrawn] = useState(false);
   const clownAt = useRef<THREE.Vector3 | null>(null);
   const over = status === "gameover";
+  const { panel } = useSyncExternalStore(loot.subscribe, loot.get);
+  const walking = active && !over && !panel;
+  const lastClown = useRef<THREE.Vector3 | null>(null);
+  const chestAt = useRef<[number, number] | null>(null);
 
   useEffect(() => () => room1.reset(), []);
 
@@ -133,17 +115,30 @@ export default function HauntedRoom({
   }, [over]);
 
   useEffect(() => {
-    if (!active) return;
+    if (!walking) return;
     const id = window.setTimeout(() => {
       if (document.pointerLockElement)
         document.dispatchEvent(new Event("pointerlockchange"));
     }, 60);
     return () => window.clearTimeout(id);
-  }, [active, run]);
+  }, [walking, run]);
 
   const keepOffClown = (position: THREE.Vector3) => {
+    const chest = chestAt.current;
+    if (chest) {
+      const out = pushOut(
+        position.x,
+        position.z,
+        chest[0],
+        chest[1],
+        CHEST_RADIUS,
+      );
+      position.x = out.x;
+      position.z = out.z;
+    }
     const clown = clownAt.current;
     if (!clown) return;
+    (lastClown.current ??= new THREE.Vector3()).copy(clown);
     const next = pushOut(position.x, position.z, clown.x, clown.z);
     position.x = next.x;
     position.z = next.z;
@@ -151,7 +146,8 @@ export default function HauntedRoom({
 
   return (
     <>
-      <Atmosphere flashlight={flashlight} /> <RoomShell />
+      <Atmosphere />
+      <RoomShell />
       <Suspense fallback={null}>
         <RoomProps />
         {status !== "loading" && !drawn && (
@@ -176,8 +172,17 @@ export default function HauntedRoom({
           status={status}
           clownAt={clownAt}
         />
+        <Loot
+          won={status === "victory"}
+          active={walking}
+          panel={panel}
+          clownAt={lastClown}
+          chestAt={chestAt}
+          onEnterRoom2={onEnterRoom2}
+          onDoorShown={onDoorShown}
+        />
         <FpsControls
-          active={active && !over}
+          active={walking}
           bounds={BOUNDS}
           floorAt={floorAt}
           spawn={SPAWN}
