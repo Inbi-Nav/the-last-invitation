@@ -35,7 +35,6 @@ export default function Clown({
 }: {
   asset: ClownAsset;
   revealed: boolean;
-  /** Draw him once behind the entry fade so revealing him does not stutter. */
   warm: boolean;
   paused: boolean;
   laughing: boolean;

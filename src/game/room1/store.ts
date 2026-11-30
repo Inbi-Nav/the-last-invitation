@@ -1,4 +1,5 @@
-import { CLOWN_MAX_HP, MAX_HP, PUNCH_DAMAGE, takeHit } from "./combat";
+import { progress } from "../progress/store";
+import { CLOWN_MAX_HP, PUNCH_DAMAGE, takeHit } from "./combat";
 export type Room1Status =
   | "loading"
   | "waiting"
@@ -9,7 +10,6 @@ export type Room1Status =
 
 export interface Room1State {
   status: Room1Status;
-  hp: number;
   protectedUntil: number;
   hits: number;
   clownHp: number;
@@ -22,7 +22,6 @@ export interface Room1State {
 
 const initial = (run: number): Room1State => ({
   status: "loading",
-  hp: MAX_HP,
   protectedUntil: 0,
   hits: 0,
   clownHp: CLOWN_MAX_HP,
@@ -64,10 +63,13 @@ export const room1 = {
   },
   hit(now: number): boolean {
     if (state.status !== "fighting") return false;
-    const next = takeHit(state, now);
+    const next = takeHit(
+      { hp: progress.get().hp, protectedUntil: state.protectedUntil },
+      now,
+    );
     if (!next.took) return false;
+    progress.setHp(next.hp);
     set({
-      hp: next.hp,
       protectedUntil: next.protectedUntil,
       hits: state.hits + 1,
       status: next.hp <= 0 ? "gameover" : "fighting",

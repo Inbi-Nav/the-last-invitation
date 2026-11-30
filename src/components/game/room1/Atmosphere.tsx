@@ -4,39 +4,7 @@ import * as THREE from "three";
 import { ROOM } from "./layout";
 import { mistTexture, seeded } from "./textures";
 
-function Lantern({
-  position,
-  phase,
-}: {
-  position: [number, number, number];
-  phase: number;
-}) {
-  const light = useRef<THREE.PointLight>(null);
-  useFrame(({ clock }) => {
-    if (!light.current) return;
-    const t = clock.elapsedTime + phase;
-    light.current.intensity =
-      9 +
-      Math.sin(t * 13.7) * 1.1 +
-      Math.sin(t * 3.1) * 1.4 -
-      (Math.sin(t * 0.9) > 0.97 ? 5 : 0);
-  });
-  return (
-    <group position={position}>
-      <mesh position={[0, (ROOM.h - position[1]) / 2, 0]}>
-        <cylinderGeometry args={[0.008, 0.008, ROOM.h - position[1], 4]} />
-        <meshStandardMaterial color="#1a1410" />
-      </mesh>
-      <mesh>
-        <sphereGeometry args={[0.07, 10, 10]} />
-        <meshBasicMaterial color="#ffc477" toneMapped={false} />
-      </mesh>
-      <pointLight ref={light} color="#ffa458" distance={9} decay={1.7} />
-    </group>
-  );
-}
-
-export default function Atmosphere({ flashlight }: { flashlight: boolean }) {
+export default function Atmosphere() {
   const mist = useMemo(mistTexture, []);
   useEffect(() => () => mist.dispose(), [mist]);
   const wisps = useRef<THREE.Group>(null);

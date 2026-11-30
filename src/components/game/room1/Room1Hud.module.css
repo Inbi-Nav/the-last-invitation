@@ -316,39 +316,28 @@
 
   background: radial-gradient(ellipse, rgba(38, 0, 7, 0.85), transparent 75%);
 
-  animation: victoryReveal 1.8s ease-out both;
+  animation:
+    victoryReveal 1.2s ease-out both,
+    victoryFade 0.7s ease-in 3.8s forwards;
 }
 
 .victoryTitle {
   margin: 0;
+  white-space: normal;
 
-  font-family: var(--font-haunted);
-  font-size: clamp(45px, 8vw, 90px);
+  font-family: var(--font-blood);
+  font-size: clamp(34px, 5.5vw, 66px);
   font-weight: 400;
+  line-height: 1.4;
 
-  color: #b72b33;
+  color: #c3151d;
 
   text-shadow:
     0 3px 0 #35070b,
     0 5px 12px #000,
     0 0 30px rgba(170, 0, 0, 0.8);
 
-  letter-spacing: 0.02em;
-}
-
-.victorySubtitle {
-  margin: 0;
-
-  font-family: var(--font-mystery);
-  font-size: clamp(10px, 1.5vw, 15px);
-  letter-spacing: 0.22em;
-  color: #c7a679;
-}
-
-.victoryOrnament {
-  font-size: 20px;
-  color: #8a633b;
-  text-shadow: 0 0 15px #520000;
+  letter-spacing: 0.04em;
 }
 
 @keyframes victoryReveal {
@@ -362,5 +351,11 @@
     opacity: 1;
     transform: translate(-50%, 0) scale(1);
     filter: blur(0);
+  }
+}
+
+@keyframes victoryFade {
+  to {
+    opacity: 0;
   }
 }
