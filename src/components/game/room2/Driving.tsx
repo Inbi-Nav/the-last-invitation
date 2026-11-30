@@ -1,0 +1,256 @@
+import { useEffect, useRef, useState } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
+import { sound } from "../../../audio/SoundEngine";
+import { GAME_FOV } from "../../../game/prepareAsset";
+import type { Input } from "../../../game/room2/drive";
+import {
+  stepSim,
+  waveProgress,
+  type Hazard,
+  type Sim,
+} from "../../../game/room2/sim";
+import { room2, type Room2Status } from "../../../game/room2/store";
+import { heading, spot } from "../../../game/room2/track";
+import { DAMAGE, WAVES } from "../../../game/room2/waves";
+import HazardView from "./HazardView";
+import { CarModel } from "./models";
+
+const CAMERA_BACK = 6.4;
+const CAMERA_HEIGHT = 3.5;
+export const VICTORY_SECONDS = 6;
+
+const held = (keys: Set<string>, ...codes: string[]) =>
+  codes.some((c) => keys.has(c));
+
+const readInput = (keys: Set<string>): Input => ({
+  throttle:
+    (held(keys, "KeyW", "ArrowUp") ? 1 : 0) -
+    (held(keys, "KeyS", "ArrowDown") ? 1 : 0),
+  steer:
+    (held(keys, "KeyA", "ArrowRight") ? 1 : 0) -
+    (held(keys, "KeyD", "ArrowLeft") ? 1 : 0),
+  brake: keys.has("Space"),
+});
+
+function useKeys(active: boolean) {
+  const keys = useRef(new Set<string>());
+  useEffect(() => {
+    if (!active) return;
+    const set = keys.current;
+    const down = (e: KeyboardEvent) => {
+      if (e.code === "Space" || e.code.startsWith("Arrow")) e.preventDefault();
+      set.add(e.code);
+    };
+    const up = (e: KeyboardEvent) => set.delete(e.code);
+    const clear = () => set.clear();
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", clear);
+    return () => {
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", clear);
+      set.clear();
+    };
+  }, [active]);
+  return keys;
+}
+
+export default function Driving({
+  sim,
+  active,
+  status,
+  headlights,
+}: {
+  sim: Sim;
+  active: boolean;
+  status: Room2Status;
+  headlights: boolean;
+}) {
+  const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
+  const [hazards, setHazards] = useState<Hazard[]>([]);
+  const car = useRef<THREE.Group>(null);
+  const body = useRef<THREE.Group>(null);
+  const lamp = useRef<THREE.SpotLight>(null);
+  const aim = useRef(new THREE.Object3D());
+  const keys = useKeys(active);
+  const seen = useRef("");
+  const clock = useRef(0);
+  const banner = useRef(0);
+  const shake = useRef(0);
+  const victory = useRef(0);
+  const cameraR = useRef(sim.car.r);
+  const braking = useRef(false);
+  const driving = status === "ready" || status === "driving";
+  const onFoot = status === "onfoot";
+
+  useEffect(() => () => sound.engine(null), []);
+  useEffect(() => {
+    if (!active || status === "gameover" || onFoot) sound.engine(null);
+  }, [active, status, onFoot]);
+
+  useEffect(() => {
+    if (!onFoot) return;
+    camera.fov = GAME_FOV;
+    camera.updateProjectionMatrix();
+  }, [onFoot, camera]);
+  useEffect(
+    () => () => {
+      camera.fov = GAME_FOV;
+      camera.updateProjectionMatrix();
+    },
+    [camera],
+  );
+
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const running = active && (driving || status === "victory");
+
+    if (running) {
+      const input = driving
+        ? readInput(keys.current)
+        : { throttle: 0, steer: 0, brake: true };
+      clock.current += dt;
+      for (const event of stepSim(sim, input, dt)) {
+        if (event.type === "wave") {
+          room2.start();
+          room2.banner(
+            event.wave === WAVES.length - 1
+              ? "Final wave"
+              : `Wave ${event.wave + 1}`,
+          );
+          banner.current = clock.current + 2.2;
+          sound.waveSting();
+        } else if (event.type === "hit") {
+          sound.crash();
+          if (event.kind === "ghost") sound.ghostAttack();
+          if (room2.hit(clock.current, DAMAGE[event.kind])) {
+            shake.current = 0.45;
+            sound.playerHurt();
+            if (room2.get().status === "gameover") sound.gameOver();
+          }
+        } else if (event.type === "falling") sound.fallWhistle();
+        else if (event.type === "landed") sound.thud();
+        else if (event.type === "ghost") sound.ghostNear();
+        else if (event.type === "victory") {
+          room2.win();
+          sound.engine(null);
+        }
+      }
+      if (banner.current && clock.current >= banner.current) {
+        banner.current = 0;
+        room2.banner("");
+      }
+      room2.dash(sim.wave, waveProgress(sim), sim.car.speed);
+      if (driving) {
+        sound.engine(Math.abs(sim.car.speed) / 15.5, input.throttle !== 0);
+        const hard = input.brake && Math.abs(sim.car.speed) > 6;
+        if (hard && !braking.current) sound.skid();
+        braking.current = hard;
+      }
+      const ids = sim.hazards.map((h) => h.id).join();
+      if (ids !== seen.current) {
+        seen.current = ids;
+        setHazards([...sim.hazards]);
+      }
+    }
+
+    const { angle, r, offset, speed } = sim.car;
+    const at = spot(angle, r);
+    const forward = heading(angle, offset);
+    car.current?.position.set(at.x, 0, at.z);
+    if (car.current) car.current.rotation.y = Math.atan2(forward.x, forward.z);
+    if (body.current) {
+      body.current.rotation.z = THREE.MathUtils.damp(
+        body.current.rotation.z,
+        offset * speed * 0.012,
+        8,
+        dt,
+      );
+      body.current.position.y =
+        running && Math.abs(speed) > 1
+          ? Math.sin(clock.current * 31) * 0.012
+          : 0;
+      body.current.visible = !(
+        driving &&
+        clock.current < room2.get().protectedUntil &&
+        Math.sin(clock.current * 30) > 0.4
+      );
+    }
+    if (lamp.current) {
+      aim.current.position.set(at.x + forward.x * 12, 0, at.z + forward.z * 12);
+      aim.current.updateMatrixWorld();
+      lamp.current.position.set(
+        at.x + forward.x * 1.3,
+        1.1,
+        at.z + forward.z * 1.3,
+      );
+      lamp.current.intensity = onFoot ? 0 : headlights ? 150 : 70;
+    }
+
+    if (onFoot) return;
+    cameraR.current = THREE.MathUtils.damp(cameraR.current, r, 5, dt);
+    let eye: { x: number; z: number },
+      height = CAMERA_HEIGHT,
+      target = spot(angle + 4.5 / r, r),
+      look = 0.8;
+    if (status === "victory") {
+      victory.current += dt;
+      const turn = victory.current * 0.7;
+      eye = spot(
+        angle - (CAMERA_BACK * Math.cos(turn)) / r,
+        cameraR.current + Math.sin(turn) * 2.1,
+      );
+      height = 2.6 + victory.current * 0.18;
+      target = at;
+      look = 1;
+    } else {
+      eye = spot(angle - CAMERA_BACK / r, cameraR.current);
+    }
+    shake.current = Math.max(0, shake.current - dt);
+    const jolt = shake.current * 0.5;
+    camera.position.set(
+      eye.x + (Math.random() - 0.5) * jolt,
+      height + (Math.random() - 0.5) * jolt,
+      eye.z + (Math.random() - 0.5) * jolt,
+    );
+    camera.lookAt(target.x, look, target.z);
+    const fov = 62 + Math.max(0, speed) * 0.55;
+    if (Math.abs(camera.fov - fov) > 0.05) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+  });
+
+  return (
+    <>
+      <primitive object={aim.current} />
+      <spotLight
+        ref={lamp}
+        target={aim.current}
+        color="#ffe2b0"
+        distance={30}
+        angle={0.6}
+        penumbra={0.6}
+        decay={1.3}
+        intensity={0}
+      />
+      <group ref={car}>
+        <group ref={body}>
+          <CarModel />
+        </group>
+        <pointLight
+          position={[0, 2, -1.8]}
+          color="#ffb27a"
+          intensity={7}
+          distance={5}
+        />
+      </group>
+      {hazards.map((h) => (
+        <HazardView key={h.id} hazard={h} />
+      ))}
+    </>
+  );
+}
