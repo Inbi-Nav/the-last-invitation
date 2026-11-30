@@ -1,4 +1,6 @@
-type Ambience = "none" | "exterior" | "interior" | "lobby" | "room1";
+import { calmScore, chaseScore, type Stage } from "./room2Audio";
+type Ambience =
+  | "none" | "exterior" | "interior" | "lobby" | "room1" | "room2" | "victory";
 
 export interface SampleHandle {
   duration: number;
@@ -44,11 +46,12 @@ class SoundEngine {
   private volListeners = new Set<(v: Volumes) => void>();
   private samples = new Map<string, AudioBuffer>();
   private loading = new Map<string, Promise<void>>();
-  /** Room 1 ambience goes through its own gain so the voice can duck it. */
   private roomBus: GainNode | null = null;
   private ambientSample: SampleHandle | null = null;
   private duckedUntil = 0;
   private calm = false;
+  private cancelScore: (() => void) | null = null;
+  private motor: { low: OscillatorNode; high: OscillatorNode; filter: BiquadFilterNode; gain: GainNode } | null = null;
   volumes: Volumes = loadVolumes();
   muted = typeof localStorage !== "undefined" && localStorage.getItem(MUTE_KEY) === "1";
 
@@ -383,10 +386,10 @@ class SoundEngine {
 
   private loadSample(name: string): Promise<void> {
     const ctx = this.ctx;
-    if (!ctx) return Promise.resolve(); // not unlocked yet: try again later
+    if (!ctx) return Promise.resolve(); 
     let pending = this.loading.get(name);
     if (!pending) {
-      pending = fetch(`/audio/room1/${name}.mp3`)
+      pending = fetch(`/audio/${name.includes("/") ? name : `room1/${name}`}.mp3`)
         .then((r) => {
           if (!r.ok) throw new Error(String(r.status));
           return r.arrayBuffer();
@@ -404,7 +407,6 @@ class SoundEngine {
     return pending;
   }
 
-  /** Returns null when the sound cannot play (locked audio or still loading). */
   play(name: string, options: SampleOptions = {}): SampleHandle | null {
     if (!this.ready()) return null;
     const buffer = this.samples.get(name);
@@ -434,7 +436,6 @@ class SoundEngine {
     };
   }
 
-  /** Lower the Room 1 ambience while the clown is speaking. */
   duck(seconds: number) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
@@ -448,7 +449,6 @@ class SoundEngine {
     g.setTargetAtTime(1, t + seconds, 0.5);
   }
 
-  /** After the clown dies: no more laughter or screams in the ambience. */
   setRoomCalm(calm: boolean) {
     this.calm = calm;
     if (calm) {
@@ -514,6 +514,131 @@ class SoundEngine {
     });
   }
 
+  private startScore(score: (stage: Stage) => void | (() => void)) {
+    const c = this.ctx!;
+    const out = c.createGain();
+    out.connect(this.amb!);
+    this.roomBus = out;
+    const cancel = score({
+      ctx: c,
+      out,
+      noise: this.noise!,
+      keep: (...nodes) => this.keep(...nodes),
+      every: (min, max, fn) => this.every(min, max, fn),
+      play: (name, options) => this.play(name, options),
+    });
+    this.cancelScore = cancel || null;
+  }
+
+  chestAppear() {
+    if (!this.ready()) return;
+    [233, 277, 349, 466].forEach((f, i) => this.tone("sine", f, f * 1.01, 0.12, 2.2, i * 0.22));
+    this.burstNoise("bandpass", 500, 0.12, 1.4);
+  }
+
+  chestOpen() {
+    if (!this.ready()) return;
+    this.creak(this.ctx!.currentTime);
+    [523, 659, 784, 1046].forEach((f, i) => this.tone("triangle", f, f, 0.12, 0.9, 0.5 + i * 0.12));
+  }
+
+  doorReveal() {
+    if (!this.ready()) return;
+    this.tone("sawtooth", 55, 110, 0.18, 1.8);
+    this.burstNoise("lowpass", 400, 0.5, 1.6);
+    this.bell(this.ctx!.currentTime + 1.2, 147);
+  }
+
+  pickup() {
+    if (!this.ready()) return;
+    this.tone("triangle", 660, 990, 0.18, 0.18);
+    this.tone("sine", 1320, 1320, 0.1, 0.35, 0.1);
+  }
+
+  solved() {
+    if (!this.ready()) return;
+    [392, 494, 587, 784].forEach((f, i) => this.tone("sine", f, f, 0.16, 0.8, i * 0.1));
+  }
+
+  drink() {
+    if (!this.ready()) return;
+    [0, 0.14, 0.28].forEach((d, i) => this.tone("sine", 220 + i * 60, 420 + i * 80, 0.2, 0.12, d));
+  }
+
+  engine(speed: number | null, throttle = false) {
+    if (speed === null || !this.ready()) {
+      const motor = this.motor;
+      if (!motor || !this.ctx) return;
+      this.motor = null;
+      const t = this.ctx.currentTime;
+      motor.gain.gain.setTargetAtTime(0.0001, t, 0.05);
+      motor.low.stop(t + 0.3);
+      motor.high.stop(t + 0.3);
+      return;
+    }
+    const c = this.ctx!;
+    if (!this.motor) {
+      const low = c.createOscillator(), high = c.createOscillator();
+      const filter = c.createBiquadFilter(), gain = c.createGain();
+      low.type = "sawtooth";
+      high.type = "square";
+      filter.type = "lowpass";
+      gain.gain.value = 0.0001;
+      low.connect(filter);
+      high.connect(filter);
+      filter.connect(gain).connect(this.sfx!);
+      low.start();
+      high.start();
+      this.motor = { low, high, filter, gain };
+    }
+    const t = c.currentTime, { low, high, filter, gain } = this.motor;
+    low.frequency.setTargetAtTime(38 + speed * 70, t, 0.1);
+    high.frequency.setTargetAtTime(57.5 + speed * 105, t, 0.1);
+    filter.frequency.setTargetAtTime(220 + speed * 650 + (throttle ? 200 : 0), t, 0.1);
+    gain.gain.setTargetAtTime(0.035 + speed * 0.035 + (throttle ? 0.015 : 0), t, 0.1);
+  }
+
+  skid() {
+    if (this.ready()) this.burstNoise("bandpass", 2400, 0.2, 0.4);
+  }
+
+  crash() {
+    if (!this.ready()) return;
+    this.burstNoise("lowpass", 900, 0.9, 0.35);
+    this.burstNoise("highpass", 2500, 0.3, 0.2);
+    this.tone("square", 120, 45, 0.3, 0.3);
+  }
+
+  thud() {
+    if (!this.ready()) return;
+    this.tone("sine", 90, 30, 0.6, 0.35);
+    this.burstNoise("lowpass", 500, 0.5, 0.25);
+  }
+
+  fallWhistle() {
+    if (this.ready()) this.tone("sine", 1400, 320, 0.12, 0.75);
+  }
+
+  ghostNear() {
+    if (this.ready()) this.tone("sine", 380, 640, 0.09, 0.7);
+  }
+
+  ghostAttack() {
+    this.play("room2/shriek", { bus: "amb", gain: 0.9 });
+  }
+
+  waveSting() {
+    if (!this.ready()) return;
+    this.tone("sawtooth", 98, 98, 0.16, 0.7);
+    this.tone("sawtooth", 139, 139, 0.14, 0.7, 0.18);
+  }
+
+  carDoor() {
+    if (!this.ready()) return;
+    this.burstNoise("lowpass", 700, 0.45, 0.12);
+    this.tone("triangle", 190, 90, 0.2, 0.15);
+  }
+
   setAmbience(a: Ambience) {
     this.wanted = a;
     if (!this.ctx || a === this.current) return;
@@ -523,6 +648,8 @@ class SoundEngine {
     if (a === "interior") this.startInterior();
     if (a === "lobby") this.startLobby();
     if (a === "room1") this.startRoom1();
+    if (a === "room2") this.startScore(chaseScore);
+    if (a === "victory") this.startScore(calmScore);
   }
 
   private keep(...n: AudioNode[]) { this.ambienceNodes.push(...n); }
@@ -630,10 +757,16 @@ class SoundEngine {
     this.timers.forEach((t) => clearTimeout(t));
     this.timers = [];
     const c = this.ctx!;
+    this.cancelScore?.();
+    this.cancelScore = null;
     this.ambienceNodes.forEach((n) => {
       if (n instanceof GainNode) n.gain.setTargetAtTime(0.0001, c.currentTime, 0.4);
       if (n instanceof AudioScheduledSourceNode) { try { n.stop(c.currentTime + 2); } catch {} }
     });
+    if (this.current === "room2" || this.current === "victory") {
+      this.roomBus?.gain.cancelScheduledValues(c.currentTime);
+      this.roomBus?.gain.setTargetAtTime(0.0001, c.currentTime, this.current === "room2" ? 0.04 : 0.4);
+    }
     this.ambienceNodes = [];
     this.ambientSample?.stop(0.4);
     this.ambientSample = null;
