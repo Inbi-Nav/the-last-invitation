@@ -1,6 +1,8 @@
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { ROOM } from "./layout";
+import { DOOR_SPOT } from "../../../game/room1/loot";
+import { LEAF } from "../../shared/hallDoor";
 import {
   bloodTexture,
   ceilingTexture,
@@ -12,6 +14,9 @@ import {
 } from "./textures";
 
 type V3 = [number, number, number];
+
+// Keep in sync with ExitDoor.tsx.
+const DOOR_MODEL_SCALE = 4.75;
 
 function Decal({
   map,
@@ -106,6 +111,17 @@ export default function RoomShell() {
   const left = -ROOM.w / 2 + 0.01;
   const right = ROOM.w / 2 - 0.01;
 
+  // Room 1 exit is on the +Z wall (walls[1]).
+  // The GLB door faces 180 degrees, so local X is reversed in world space.
+  const doorWidth = (LEAF.right - LEAF.left) * DOOR_MODEL_SCALE;
+  const doorHeight = LEAF.top * DOOR_MODEL_SCALE;
+  const doorX = DOOR_SPOT.x - ((LEAF.left + LEAF.right) / 2) * DOOR_MODEL_SCALE;
+  const holeLeft = doorX - doorWidth / 2;
+  const holeRight = doorX + doorWidth / 2;
+  const leftWidth = holeLeft + ROOM.w / 2;
+  const rightWidth = ROOM.w / 2 - holeRight;
+  const aboveHeight = Math.max(0, ROOM.h - doorHeight);
+
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
@@ -116,12 +132,69 @@ export default function RoomShell() {
         <planeGeometry args={[ROOM.w, ROOM.d]} />
         <meshStandardMaterial map={tex.ceiling} roughness={1} />
       </mesh>
-      {walls.map((w, i) => (
-        <mesh key={i} position={w.position} rotation={w.rotation} receiveShadow>
-          <planeGeometry args={[ROOM.w, ROOM.h]} />
-          <meshStandardMaterial map={tex.walls[i]} roughness={0.95} />
-        </mesh>
-      ))}
+
+      {walls.map((w, i) => {
+        if (i !== 1) {
+          return (
+            <mesh
+              key={i}
+              position={w.position}
+              rotation={w.rotation}
+              receiveShadow
+            >
+              <planeGeometry args={[ROOM.w, ROOM.h]} />
+              <meshStandardMaterial map={tex.walls[i]} roughness={0.95} />
+            </mesh>
+          );
+        }
+
+        // Split the +Z wall into left, right and top sections.
+        // Unlike a black overlay, this creates a real opening in the wall.
+        return (
+          <group key={i}>
+            {leftWidth > 0 && (
+              <mesh
+                position={[
+                  (-ROOM.w / 2 + holeLeft) / 2,
+                  ROOM.h / 2,
+                  ROOM.d / 2,
+                ]}
+                rotation={w.rotation}
+                receiveShadow
+              >
+                <planeGeometry args={[leftWidth, ROOM.h]} />
+                <meshStandardMaterial map={tex.walls[i]} roughness={0.95} />
+              </mesh>
+            )}
+
+            {rightWidth > 0 && (
+              <mesh
+                position={[
+                  (holeRight + ROOM.w / 2) / 2,
+                  ROOM.h / 2,
+                  ROOM.d / 2,
+                ]}
+                rotation={w.rotation}
+                receiveShadow
+              >
+                <planeGeometry args={[rightWidth, ROOM.h]} />
+                <meshStandardMaterial map={tex.walls[i]} roughness={0.95} />
+              </mesh>
+            )}
+
+            {aboveHeight > 0 && (
+              <mesh
+                position={[doorX, (ROOM.h + doorHeight) / 2, ROOM.d / 2]}
+                rotation={w.rotation}
+                receiveShadow
+              >
+                <planeGeometry args={[doorWidth, aboveHeight]} />
+                <meshStandardMaterial map={tex.walls[i]} roughness={0.95} />
+              </mesh>
+            )}
+          </group>
+        );
+      })}
 
       {walls.map((w, i) => (
         <group
