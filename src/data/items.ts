@@ -93,11 +93,11 @@ export const ITEMS: ItemDef[] = [
 export const SPECIAL_KEY: ItemDef = {
   id: "special-key",
   piece: 10,
-  name: "Special Key",
+  name: "Mysterious Key",
   kind: "Key Item",
   rarity: 3,
   description:
-    "A jewelled golden key taken from the haunted chase. No door you have seen will accept it. Not yet.",
+    "A jewelled golden key taken from the haunted chase. It waits for one particular lock, at the far side of the maze.",
 };
 
 export const GRID_SLOTS = 12;

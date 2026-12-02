@@ -60,6 +60,18 @@ export default function InstructionsPanel({
               <span>Drive and brake in the chase</span>
             </li>
             <li>
+              <b>C</b>
+              <span>Switch the camera in the car</span>
+            </li>
+            <li>
+              <b>B</b>
+              <span>Open or close your backpack</span>
+            </li>
+            <li>
+              <b>Left click</b>
+              <span>Maze: throw a soul orb</span>
+            </li>
+            <li>
               <b>F</b>
               <span>Flashlight</span>
             </li>

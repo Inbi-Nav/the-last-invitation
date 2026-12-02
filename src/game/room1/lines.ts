@@ -10,6 +10,7 @@ export const LINES = {
   gotyou1: "Got you.",
   gotyou2: "Bleed for me.",
   gameover: "Stay here forever.",
+  see_you: "I can see you.",
 } as const;
 
 export const WHISPERS = {
@@ -20,7 +21,7 @@ export const WHISPERS = {
 
 export type LineId = keyof typeof LINES;
 
-export const ATTACK_LINES: LineId[] = ["attack1", "attack2", "attack3", "attack4"];
+export const ATTACK_LINES: LineId[] = ["attack1", "attack2", "attack3", "attack4", "see_you"];
 export const HURT_LINES: LineId[] = ["hurt1", "hurt2", "hurt3"];
 export const GOTYOU_LINES: LineId[] = ["gotyou1", "gotyou2"];
 

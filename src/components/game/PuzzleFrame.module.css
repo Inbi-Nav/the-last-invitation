@@ -1,0 +1,100 @@
+@import url("https://fonts.googleapis.com/css2?family=Creepster&family=IM+Fell+English&display=swap");
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 2, 8, 0.72);
+  pointer-events: auto;
+  white-space: normal;
+}
+
+.panel {
+  width: min(32rem, 92vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 1.4rem 1.6rem;
+  text-align: center;
+  color: #ecdcc0;
+  font-family: "IM Fell English", Georgia, serif;
+  background: linear-gradient(#1b0d19, #0c060d);
+  border: 1px solid rgba(211, 172, 99, 0.6);
+  box-shadow: 0 0 40px rgba(110, 20, 50, 0.5);
+}
+
+.panel h2 {
+  margin: 0 0 0.8rem;
+  font-family: "Creepster", cursive;
+  font-weight: 400;
+  font-size: 2rem;
+  letter-spacing: 0.08em;
+  color: #d0252c;
+}
+
+.panel ul {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  font-style: italic;
+  line-height: 1.6;
+}
+
+.panel button {
+  min-width: 3.6rem;
+  padding: 0.6rem 0.9rem;
+  background: #1f1120;
+  border: 1px solid rgba(211, 172, 99, 0.6);
+  color: #f2e4c8;
+  font: inherit;
+  cursor: pointer;
+}
+
+.panel button:hover:not(:disabled),
+.panel button:focus-visible {
+  border-color: #ffd98a;
+  color: #ffd98a;
+}
+
+.panel button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.panel button.lit {
+  background: #4b3a63;
+  border-color: #cfa8ff;
+  box-shadow: 0 0 12px rgba(170, 120, 255, 0.7);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(3, 3.8rem);
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.board button {
+  height: 3.8rem;
+  font-size: 1.5rem;
+}
+
+.message {
+  min-height: 1.4rem;
+  margin: 0.8rem 0;
+  color: #ffd98a;
+}
+
+.panel button.leave {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}

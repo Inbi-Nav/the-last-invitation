@@ -1,4 +1,3 @@
-/** Health and equipment bag shared by every room. The bag is kept in localStorage. */
 export const MAX_HP = 100;
 const KEY = "tli-progress";
 
@@ -9,7 +8,6 @@ export interface Bag {
   specialKey: boolean;
 }
 
-/** One-time rewards. A claimed reward can never be collected again. */
 export type Claim =
   | "chestOpened"
   | "potion"
@@ -85,7 +83,6 @@ export const progress = {
   restoreHealth() {
     progress.setHp(MAX_HP);
   },
-  /** The potion in the Room 1 chest: drink it at once or put it in the bag. */
   takePotion(drinkNow: boolean): boolean {
     if (state.claimed.potion) return false;
     set({
@@ -116,7 +113,9 @@ export const progress = {
     });
     return true;
   },
-  /** Reserved for a future level: nothing reads it to unlock anything yet. */
+  addPotion() {
+    set({ bag: { ...state.bag, potions: state.bag.potions + 1 } });
+  },
   takeSpecialKey(): boolean {
     if (state.claimed.specialKey) return false;
     set({ bag: { ...state.bag, specialKey: true }, claimed: claim("specialKey") });
@@ -127,7 +126,6 @@ export const progress = {
     set({ hp: MAX_HP, bag: { ...state.bag, potions: state.bag.potions - 1 } });
     return true;
   },
-  /** Forget every collected item and reward. */
   wipe() {
     set(parseProgress(null));
   },

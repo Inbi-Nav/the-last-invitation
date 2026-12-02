@@ -105,7 +105,8 @@
   top: 52%;
   transform: translateY(-50%);
   width: clamp(280px, 41vw, 620px);
-  padding: clamp(4rem, 12vh, 6rem) clamp(0.9rem, 2vw, 1.8rem) clamp(1.2rem, 3vh, 2rem);
+  padding: clamp(4rem, 12vh, 6rem) clamp(0.9rem, 2vw, 1.8rem)
+    clamp(1.2rem, 3vh, 2rem);
 }
 
 .tab {
@@ -170,7 +171,8 @@
     transform 0.15s;
 }
 
-.slot::before, .slot::after {
+.slot::before,
+.slot::after {
   content: "";
   position: absolute;
   width: 22%;
@@ -200,6 +202,11 @@
   display: block;
   user-select: none;
   filter: grayscale(1) contrast(1.05) brightness(0.92)
+    drop-shadow(0 3px 4px rgba(0, 0, 0, 0.7));
+}
+
+.slot img.collected {
+  filter: saturate(1.15) brightness(1.05)
     drop-shadow(0 3px 4px rgba(0, 0, 0, 0.7));
 }
 

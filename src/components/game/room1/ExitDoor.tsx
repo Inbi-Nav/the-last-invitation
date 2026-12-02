@@ -13,9 +13,16 @@ const OPEN_ANGLE = THREE.MathUtils.degToRad(100);
 type ExitDoorProps = {
   shown: boolean;
   opening: boolean;
+  position?: [number, number, number];
+  yaw?: number;
 };
 
-export default function ExitDoor({ shown, opening }: ExitDoorProps) {
+export default function ExitDoor({
+  shown,
+  opening,
+  position = [DOOR_SPOT.x, 0, DOOR_SPOT.z - 0.02],
+  yaw = Math.PI,
+}: ExitDoorProps) {
   const { scene } = useGLTF(HALL_DOOR_MODEL);
   const door = useMemo(() => hallDoor(scene), [scene]);
 
@@ -59,10 +66,7 @@ export default function ExitDoor({ shown, opening }: ExitDoorProps) {
   });
 
   return (
-    <group
-      position={[DOOR_SPOT.x, 0, DOOR_SPOT.z - 0.02]}
-      rotation={[0, Math.PI, 0]}
-    >
+    <group position={position} rotation={[0, yaw, 0]}>
       <pointLight
         ref={light}
         position={[0, 2.2, 0.55]}
@@ -72,7 +76,6 @@ export default function ExitDoor({ shown, opening }: ExitDoorProps) {
       />
 
       <group ref={root} visible={shown}>
-        {/* Frame and leaf use the original GLB scale. */}
         <group scale={scale}>
           <mesh
             geometry={door.frame}
@@ -82,8 +85,6 @@ export default function ExitDoor({ shown, opening }: ExitDoorProps) {
           />
         </group>
 
-        {/* Behind the real opening cut into RoomShell's front wall.
-            This mesh is NOT inside the scaled group: no double scaling. */}
         <mesh
           visible={opening}
           position={[

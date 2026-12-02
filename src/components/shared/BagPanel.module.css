@@ -1,0 +1,48 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(8, 4, 14, 0.9);
+  color: #f4ead8;
+  font-family: var(--font-display);
+  white-space: normal;
+  pointer-events: auto;
+}
+
+.close {
+  position: absolute;
+  top: 4.2rem;
+  right: 1.4rem;
+  z-index: 2;
+  padding: 0.6rem 1.1rem;
+  background: #1f1120;
+  border: 1px solid rgba(211, 172, 99, 0.6);
+  color: #f2e4c8;
+  font: inherit;
+  cursor: pointer;
+}
+
+.plain {
+  position: absolute;
+  top: 35%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  list-style: none;
+  padding: 0;
+  line-height: 2;
+}
+
+.footer {
+  position: absolute;
+  left: 7rem;
+  right: 1.4rem;
+  bottom: 0.6rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #cbb691;
+}
+
+.footer p {
+  margin: 0.25rem 0;
+}

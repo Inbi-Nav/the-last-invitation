@@ -3,7 +3,8 @@ import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
 import { GRID_SLOTS, ITEMS, SPECIAL_KEY, type ItemDef } from "../../data/items";
 import { useGLTF } from "@react-three/drei";
-import { progress, type Bag } from "../../game/progress/store";
+import { MAX_HP, progress, type Bag } from "../../game/progress/store";
+import { sound } from "../../audio/SoundEngine";
 import AssetBoundary from "../shared/AssetBoundary";
 import { PUZZLE_MODEL, puzzlePiece, standUp } from "../shared/props";
 import { useProgress } from "../shared/useProgress";
@@ -60,9 +61,24 @@ function Slots({
         const on = i === selected;
         return (
           <li key={item.id}>
-            <button type="button" role="option" aria-selected={on} aria-label={item.name} title={item.name} className={`${styles.slot} ${on ? styles.on : ""}`} onClick={() => onSelect(i)}>
+            <button
+              type="button"
+              role="option"
+              aria-selected={on}
+              aria-label={item.name}
+              title={item.name}
+              className={`${styles.slot} ${on ? styles.on : ""}`}
+              onClick={() => onSelect(i)}
+            >
               {thumbs ? (
-                <img src={thumbs[item.piece]} alt="" draggable={false} />
+                <img
+                  className={
+                    owned(item, bag) > 0 ? styles.collected : undefined
+                  }
+                  src={thumbs[item.piece]}
+                  alt=""
+                  draggable={false}
+                />
               ) : (
                 <span className={styles.shimmer} />
               )}
@@ -77,29 +93,44 @@ function Slots({
   );
 }
 
-function Items() {
+export function Items({ inGame = false }: { inGame?: boolean }) {
   const pieces = useItemPieces();
   const { bag } = useProgress();
-  if (!bag.specialKey) return <Collection pieces={pieces} />;
+  const plain = <Collection pieces={pieces} inGame={inGame} />;
+  if (!bag.specialKey) return plain;
   return (
-    <AssetBoundary label="special key" fallback={<Collection pieces={pieces} />}>
-      <WithSpecialKey pieces={pieces} />
+    <AssetBoundary label="mysterious key" fallback={plain}>
+      <WithSpecialKey pieces={pieces} inGame={inGame} />
     </AssetBoundary>
   );
 }
 
-function WithSpecialKey({ pieces }: { pieces: ItemPiece[] }) {
+function WithSpecialKey({
+  pieces,
+  inGame,
+}: {
+  pieces: ItemPiece[];
+  inGame: boolean;
+}) {
   const { scene } = useGLTF(PUZZLE_MODEL);
   const all = useMemo(() => {
     const piece = puzzlePiece(scene, "specialKey");
     return [...pieces, { ...piece, material: standUp(piece).material }];
   }, [pieces, scene]);
-  return <Collection pieces={all} />;
+  return <Collection pieces={all} inGame={inGame} />;
 }
 
-function Collection({ pieces }: { pieces: ItemPiece[] }) {
-  const { bag, claimed } = useProgress();
-  const items = pieces.length > SPECIAL_KEY.piece ? [...ITEMS, SPECIAL_KEY] : ITEMS;
+function Collection({
+  pieces,
+  inGame,
+}: {
+  pieces: ItemPiece[];
+  inGame: boolean;
+}) {
+  const { bag, claimed, hp } = useProgress();
+  const all =
+    pieces.length > SPECIAL_KEY.piece ? [...ITEMS, SPECIAL_KEY] : ITEMS;
+  const items = inGame ? all.filter((i) => owned(i, bag) > 0) : all;
   const [selected, setSelected] = useState(0);
   const [thumbs, setThumbs] = useState<string[] | null>(null);
 
@@ -109,22 +140,32 @@ function Collection({ pieces }: { pieces: ItemPiece[] }) {
   }, [pieces]);
 
   const item = items[selected] ?? items[0];
-  const piece = pieces[item.piece];
+  const piece = item && pieces[item.piece];
 
   return (
     <>
       <GothicPanel className={styles.grid_panel}>
         <div className={styles.tab}>
-          <IconBriefcase size={22}/>
+          <IconBriefcase size={22} />
           <span>Items</span>
         </div>
-        <Slots items={items} bag={bag} thumbs={thumbs} selected={selected} onSelect={setSelected} />
-        {Object.keys(claimed).length > 0 && (
+        <Slots
+          items={items}
+          bag={bag}
+          thumbs={thumbs}
+          selected={selected}
+          onSelect={setSelected}
+        />
+        {!inGame && Object.keys(claimed).length > 0 && (
           <button
             type="button"
             className={styles.reset}
             onClick={() => {
-              if (window.confirm("Forget every collected item, so the rewards can be won again?")) {
+              if (
+                window.confirm(
+                  "Forget every collected item, so the rewards can be won again?",
+                )
+              ) {
                 setSelected(0);
                 progress.wipe();
               }
@@ -135,34 +176,61 @@ function Collection({ pieces }: { pieces: ItemPiece[] }) {
         )}
       </GothicPanel>
 
-      <GothicPanel className={styles.details}>
-        <h2 className={styles.itemName}>{item.name}</h2>
-        <div className={styles.kind}>
-          <i/>
-          <span>{item.kind}</span>
-          <i/>
-        </div>
-        <div className={styles.preview}>
-          <ItemPreview piece={piece}/>
-        </div>
+      {item && piece && (
+        <GothicPanel className={styles.details}>
+          <h2 className={styles.itemName}>{item.name}</h2>
+          <div className={styles.kind}>
+            <i />
+            <span>{item.kind}</span>
+            <i />
+          </div>
+          <div className={styles.preview}>
+            <ItemPreview piece={piece} />
+          </div>
 
-        <div className={styles.rarity} aria-label={`Rarity ${item.rarity} of 3`}>
-          {[1, 2, 3].map((n) => (
-            <Gem key={n} size={9} className={n <= item.rarity ? "" : styles.dim}/>
-          ))}
-        </div>
+          <div
+            className={styles.rarity}
+            aria-label={`Rarity ${item.rarity} of 3`}
+          >
+            {[1, 2, 3].map((n) => (
+              <Gem
+                key={n}
+                size={9}
+                className={n <= item.rarity ? "" : styles.dim}
+              />
+            ))}
+          </div>
 
-        <Divider className={styles.rule}/>
-        <p className={styles.desc}>{item.description}</p>
-        {owned(item, bag) > 0 && (
-          <p className={styles.inBag}>In your bag: {owned(item, bag)}</p>
-        )}
+          <Divider className={styles.rule} />
+          <p className={styles.desc}>{item.description}</p>
+          {owned(item, bag) > 0 && (
+            <p className={styles.inBag}>In your bag: {owned(item, bag)}</p>
+          )}
 
-        <button type="button" className={styles.useBtn} disabled aria-disabled="true">
-          <IconBan size={22}/>
-          <span>Select Item</span>
-        </button>
-      </GothicPanel>
+          {inGame && item.id === "vial" ? (
+            <button
+              type="button"
+              className={styles.useBtn}
+              disabled={hp >= MAX_HP || hp <= 0}
+              onClick={() => {
+                if (progress.drinkPotion()) sound.drink();
+              }}
+            >
+              <span>Drink potion</span>
+            </button>
+          ) : inGame ? null : (
+            <button
+              type="button"
+              className={styles.useBtn}
+              disabled
+              aria-disabled="true"
+            >
+              <IconBan size={22} />
+              <span>Select Item</span>
+            </button>
+          )}
+        </GothicPanel>
+      )}
     </>
   );
 }
@@ -182,13 +250,17 @@ export default function InventoryScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <div className={`${styles.screen} ${ready ? styles.ready : ""}`}>
-      <Canvas className={styles.canvas} dpr={[1, 1.5]} camera={{ position: cam.pos, fov: cam.fov, near: 0.01, far: 50 }} gl={{
+      <Canvas
+        className={styles.canvas}
+        dpr={[1, 1.5]}
+        camera={{ position: cam.pos, fov: cam.fov, near: 0.01, far: 50 }}
+        gl={{
           antialias: true,
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.35,
         }}
-        onCreated={() => setReady(true)}>
-
+        onCreated={() => setReady(true)}
+      >
         <Suspense fallback={null}>
           <HallBackdrop cam={cam}>
             <GhostLayer cam={cam} mode="inventory" />
@@ -200,10 +272,12 @@ export default function InventoryScreen({ onBack }: { onBack: () => void }) {
       <div className={styles.vignette} />
 
       <header className={styles.top}>
-
-        <IconButton label="Back to lobby" onClick={onBack} className={styles.back}>
-          <IconBack/>
-
+        <IconButton
+          label="Back to lobby"
+          onClick={onBack}
+          className={styles.back}
+        >
+          <IconBack />
         </IconButton>
         <h1 className={styles.heading}>
           <span className={styles.game}>The Last Invitation</span>
@@ -211,14 +285,19 @@ export default function InventoryScreen({ onBack }: { onBack: () => void }) {
           <span className={styles.sub}>◆&nbsp; Inventory &nbsp;◆</span>
         </h1>
 
-        <IconButton label="Settings" onClick={() => setSettings(true)} className= {styles.gear}>
-          <IconGear/>
-
+        <IconButton
+          label="Settings"
+          onClick={() => setSettings(true)}
+          className={styles.gear}
+        >
+          <IconGear />
         </IconButton>
       </header>
 
-      <Suspense fallback={<div className={styles.loading}>Opening the trunk…</div>}>
-        <Items/>
+      <Suspense
+        fallback={<div className={styles.loading}>Opening the trunk…</div>}
+      >
+        <Items />
       </Suspense>
 
       {settings && <SettingsModal onClose={() => setSettings(false)} />}
