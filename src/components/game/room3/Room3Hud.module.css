@@ -1,0 +1,223 @@
+.objective {
+  position: absolute;
+  top: 1.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  width: max-content;
+  max-width: 64vw;
+  padding: 0.45rem 1rem;
+  text-align: center;
+  background: rgba(18, 8, 17, 0.76);
+  border: 1px solid rgba(211, 172, 99, 0.45);
+  font-family: "Creepster", cursive;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+}
+
+.objective small {
+  display: block;
+  margin-top: 0.2rem;
+  font-family: "IM Fell English", Georgia, serif;
+  font-size: 0.8rem;
+  color: #cbb691;
+  letter-spacing: 0.04em;
+}
+
+.gear {
+  position: absolute;
+  left: 50%;
+  bottom: 1.4rem;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  gap: 0.6rem;
+  pointer-events: none;
+}
+
+.slot {
+  min-width: 7rem;
+  padding: 0.45rem 0.6rem;
+  text-align: center;
+  background: rgba(18, 8, 17, 0.82);
+  border: 1px solid rgba(211, 172, 99, 0.55);
+  font-family: "IM Fell English", Georgia, serif;
+  font-size: 0.8rem;
+  color: #f2e4c8;
+}
+
+.slot b {
+  display: block;
+  color: #ffd98a;
+  font-size: 1rem;
+}
+
+.missing {
+  opacity: 0.45;
+}
+
+.boss {
+  width: 14rem;
+  height: 0.55rem;
+  margin: 0.35rem auto 0;
+  background: #1d0b0e;
+  border: 1px solid rgba(120, 30, 36, 0.9);
+}
+
+.boss div {
+  height: 100%;
+  background: linear-gradient(90deg, #4b1d78, #c3151d);
+  transition: width 0.25s ease-out;
+}
+
+.banner {
+  position: absolute;
+  top: 28%;
+  left: 0;
+  right: 0;
+  z-index: 8;
+  text-align: center;
+  font-family: "Nosifer", "Creepster", cursive;
+  font-size: clamp(1.6rem, 5vw, 3.6rem);
+  color: #c3151d;
+  text-shadow: 0 0 24px rgba(170, 0, 0, 0.8);
+  pointer-events: none;
+}
+
+.sudoku {
+  display: grid;
+  grid-template-columns: repeat(4, 3.4rem);
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.sudoku button {
+  min-width: 0;
+  height: 3.4rem;
+  padding: 0;
+  font-size: 1.6rem;
+}
+
+.sudoku button:nth-child(4n + 2) {
+  margin-right: 0.35rem;
+}
+
+.sudoku button:nth-child(n + 5):nth-child(-n + 8) {
+  margin-bottom: 0.35rem;
+}
+
+.sudoku button.given:disabled {
+  opacity: 1;
+  background: #3a2440;
+  color: #ffd98a;
+}
+
+.sudoku button.wrong {
+  border-color: #ff3b30;
+  color: #ff6a5c;
+}
+
+.minimaze {
+  display: grid;
+  grid-template-columns: repeat(9, 1.7rem);
+  grid-auto-rows: 1.7rem;
+  justify-content: center;
+  gap: 2px;
+  margin-bottom: 0.8rem;
+}
+
+.minimaze span {
+  background: #2a1a2c;
+}
+
+.minimaze span.stone {
+  background: #6b5560;
+}
+
+.minimaze span.latch {
+  background: #d9a83c;
+  box-shadow: 0 0 10px #ffd98a;
+}
+
+.minimaze span.spark {
+  background: #e02a32;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #ff5a4a;
+}
+
+.blocks {
+  display: grid;
+  grid-template-columns: repeat(6, 2.8rem) 1.4rem;
+  grid-template-rows: repeat(6, 2.8rem);
+  justify-content: center;
+  gap: 3px;
+}
+
+/* Doubled class names outrank the puzzle window's own button rules. */
+.blocks.blocks button {
+  min-width: 0;
+  padding: 0;
+}
+
+.blocks button:disabled {
+  visibility: hidden;
+}
+
+.blocks button.block {
+  z-index: 1;
+  background: #5a4630;
+  font-size: 1.3rem;
+}
+
+.blocks button.red {
+  background: #8e1a22;
+}
+
+.blocks button.chosen {
+  border: 3px solid #ffd98a;
+}
+
+.exit {
+  align-self: center;
+  color: #ff5a4a;
+  font-size: 1.4rem;
+}
+
+.shown {
+  height: 3.6rem;
+  margin: 0 0 0.8rem;
+  font-size: 3rem;
+  color: #cfa8ff;
+}
+
+.shown span {
+  display: inline-block;
+  animation: appear 0.7s ease-out both;
+}
+
+@keyframes appear {
+  0% {
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+button.rune.rune {
+  font-size: 1.8rem;
+}
+
+@media (max-width: 760px) {
+  .slot {
+    min-width: 4.8rem;
+    font-size: 0.66rem;
+  }
+}
