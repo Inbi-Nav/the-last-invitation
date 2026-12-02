@@ -2,15 +2,15 @@
 
 ## Introduction
 
-After escaping the Maze of Madness the player walks through a gothic corridor and arrives at the
-Ballroom — the game's climax and ending. This document covers everything from the corridor's
-current state through the full Ballroom sequence.
+After escaping the Maze of Madness the player walks through a gothic corridor, discovers a closed
+wooden door at the far end, and enters the Ballroom — the game's climax and ending. This document
+covers everything from the corridor's current state through the full Ballroom welcome sequence.
 
 ---
 
 ## Requirements
 
-### 1. Corridor (current state — playable)
+### 1. Corridor (updated state)
 
 #### 1.1 Playable corridor preserved
 The corridor is a fully navigable FPS scene. The player walks the length of the hallway, the
@@ -20,12 +20,27 @@ flashlight works, and no "To be continued" or any other placeholder overlay is s
 - Phase `"corridor"` renders `<Corridor>` with FPS controls and flashlight active.
 - No overlay or modal is rendered on top of the corridor scene while `phase === "corridor"`.
 
-#### 1.2 Corridor end trigger
-When the player reaches the far end of the corridor a transition to the Ballroom begins.
+#### 1.2 Corridor atmosphere — debris and rubble
+The corridor looks abandoned and dirty. Visual debris is scattered along the walls: broken planks,
+rubble boxes, and scattered props. None of the debris blocks the player's movement path.
 
 **Acceptance criteria:**
-- Crossing a threshold at the corridor's far end (around z ≤ −42) triggers `onThrough`.
-- `GameScreen` calls `enterBallroom()` on `onThrough`, mirroring the existing `enterCorridor` pattern.
+- At least several debris pieces (box and/or cylinder primitives, or prop meshes from
+  `decor-props.glb` / `maze-props.glb`) are placed along the corridor walls.
+- No debris occupies the walkable centre of the corridor; the player can traverse without obstruction.
+- Debris is purely visual — it has no collision effect on `FpsControls`.
+
+#### 1.3 Interactive door at corridor end
+A closed wooden door with warm golden light bleeding through its edges is placed at the far end of
+the corridor. The player must approach and press **E** to enter the Ballroom; the door does not
+open automatically.
+
+**Acceptance criteria:**
+- A door mesh (box-geometry frame and panel) is visible at z ≈ −41, 1 m from the back wall.
+- A warm point light (`#ffb347`) behind the door suggests light bleeding through the cracks.
+- When the player is within 2 m of the door a "Press E to enter" prompt is displayed.
+- Pressing **E** while within range calls `onThrough`, which starts the Ballroom transition.
+- If the player walks away (> 2 m) the prompt disappears and pressing **E** has no effect.
 
 ---
 
@@ -35,7 +50,7 @@ When the player reaches the far end of the corridor a transition to the Ballroom
 A `Ballroom` component (`src/components/game/Ballroom.tsx`) renders the final scene.
 
 **Acceptance criteria:**
-- Accepts `{ active, flashlight, onReady }` — same contract as other room components.
+- Accepts `{ active, flashlight, onReady, onExit, storm }` props.
 - Calls `onReady()` once the scene is ready to display.
 - Uses `useRelock(active)` and sets `camera.fov = GAME_FOV`.
 
@@ -56,21 +71,28 @@ The player can walk freely within the Ballroom bounds.
 - Movement is bounded to the ballroom floor area.
 - The flashlight responds to the `flashlight` prop.
 
-#### 2.4 Ghost figures
-Atmospheric ghost figures populate the ballroom, consistent with the mansion's haunted tone.
+#### 2.4 Returning characters — welcome assembly
+Every character and enemy the player encountered during the game is gathered in the Ballroom in a
+non-hostile welcome assembly, arranged in a semicircle facing the player's spawn point.
 
 **Acceptance criteria:**
-- At least one ghost figure mesh (from existing `ghost-figures.glb` or `ghost-figures-1.glb`) is
-  placed in the scene.
-- Ghosts are non-interactive and purely atmospheric.
+- The Clown character (`/characters/clown.fbx`) is present, loaded via `loadClown()`.
+- The Ghost-clown character (`/characters/ghost-clown.fbx`) is present.
+- Ghost figures are present, rendered via the existing `GhostFigures` component
+  (`/models/ghost-figures-1.glb`).
+- Oliver (`/characters/Oliver.glb`) is present.
+- Sophie (`/characters/Sophie.glb`) is present.
+- All five character types are non-hostile. No damage, no chase behaviour, no combat.
 
-#### 2.5 Ending sequence
-Reaching a designated spot (centre of the dance floor) triggers the game's closing sequence.
+#### 2.5 Welcome cinematic sequence
+After the player enters the Ballroom a short cinematic welcome sequence plays automatically.
 
 **Acceptance criteria:**
-- Walking to within 2 m of the centre trigger point raises a full-screen fade-to-black.
-- After the fade an ending title card is displayed.
-- The title card includes a "Return to Lobby" button that calls `onExit` on `GameScreen`.
+- A "Welcome" overlay message is displayed for approximately 3 seconds.
+- After the welcome overlay the screen fades to black.
+- After the fade the final title card "THE LAST INVITATION" is shown.
+- A "Return to Lobby" button is visible on the title card.
+- Pressing "Return to Lobby" calls `onExit`, returning the player to the lobby.
 
 #### 2.6 Ambience audio
 The Ballroom has its own audio ambience distinct from the corridor.
@@ -95,7 +117,7 @@ The Ballroom has its own audio ambience distinct from the corridor.
 `GameScreen` wires the corridor's `onThrough` to `enterBallroom()`.
 
 **Acceptance criteria:**
-- `Corridor` receives an `onThrough` prop.
+- `Corridor` receives an `onThrough` prop wired to `enterBallroom`.
 - `enterBallroom` follows the same timed-fade pattern as `enterCorridor`.
 
 #### 3.3 Asset preload
@@ -112,5 +134,5 @@ Ballroom assets are preloaded while the corridor is active.
 All prior rooms (1, 2, 3) and the corridor continue to function without change.
 
 **Acceptance criteria:**
-- `tsc -b` reports zero errors after ballroom work is complete.
+- `tsc -b` reports zero errors after all ballroom work is complete.
 - Corridor, Room 1, Room 2, and Room 3 behave identically to their pre-ballroom state.
