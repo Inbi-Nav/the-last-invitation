@@ -3,6 +3,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { sound } from "../../../audio/SoundEngine";
 import { GAME_FOV } from "../../../game/prepareAsset";
+import { AHEAD, SEAT, toWorld } from "../../../game/room2/boarding";
 import type { Input } from "../../../game/room2/drive";
 import {
   stepSim,
@@ -18,7 +19,8 @@ import { CarModel } from "./models";
 
 const CAMERA_BACK = 6.4;
 const CAMERA_HEIGHT = 3.5;
-export const VICTORY_SECONDS = 6;
+export const VICTORY_SECONDS = 2.5;
+export const COCKPIT_FOV = 70;
 
 const held = (keys: Set<string>, ...codes: string[]) =>
   codes.some((c) => keys.has(c));
@@ -80,22 +82,29 @@ export default function Driving({
   const clock = useRef(0);
   const banner = useRef(0);
   const shake = useRef(0);
-  const victory = useRef(0);
+  const view = useRef(0);
+  const swayEye = useRef(new THREE.Vector3());
+  const swayLook = useRef(new THREE.Vector3());
   const cameraR = useRef(sim.car.r);
   const braking = useRef(false);
   const driving = status === "ready" || status === "driving";
-  const onFoot = status === "onfoot";
+  const seated = driving || status === "victory" || status === "gameover";
+  const walking =
+    status === "onfoot" || status === "leaving" || status === "approach";
 
   useEffect(() => () => sound.engine(null), []);
   useEffect(() => {
-    if (!active || status === "gameover" || onFoot) sound.engine(null);
-  }, [active, status, onFoot]);
+    if (!active || status === "gameover" || !seated) sound.engine(null);
+  }, [active, status, seated]);
 
   useEffect(() => {
-    if (!onFoot) return;
-    camera.fov = GAME_FOV;
-    camera.updateProjectionMatrix();
-  }, [onFoot, camera]);
+    if (!active || !seated) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code === "KeyC" && !e.repeat) room2.toggleView();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active, seated]);
   useEffect(
     () => () => {
       camera.fov = GAME_FOV;
@@ -175,6 +184,7 @@ export default function Driving({
           : 0;
       body.current.visible = !(
         driving &&
+        view.current > 0.5 &&
         clock.current < room2.get().protectedUntil &&
         Math.sin(clock.current * 30) > 0.4
       );
@@ -187,39 +197,44 @@ export default function Driving({
         1.1,
         at.z + forward.z * 1.3,
       );
-      lamp.current.intensity = onFoot ? 0 : headlights ? 150 : 70;
+      lamp.current.intensity = walking ? 0 : headlights ? 150 : 70;
     }
 
-    if (onFoot) return;
     cameraR.current = THREE.MathUtils.damp(cameraR.current, r, 5, dt);
-    let eye: { x: number; z: number },
-      height = CAMERA_HEIGHT,
-      target = spot(angle + 4.5 / r, r),
-      look = 0.8;
-    if (status === "victory") {
-      victory.current += dt;
-      const turn = victory.current * 0.7;
-      eye = spot(
-        angle - (CAMERA_BACK * Math.cos(turn)) / r,
-        cameraR.current + Math.sin(turn) * 2.1,
-      );
-      height = 2.6 + victory.current * 0.18;
-      target = at;
-      look = 1;
-    } else {
-      eye = spot(angle - CAMERA_BACK / r, cameraR.current);
-    }
+    if (!seated || !active) return;
+
+    view.current = THREE.MathUtils.damp(
+      view.current,
+      room2.get().chaseView ? 1 : 0,
+      6,
+      dt,
+    );
+    const pose = { x: at.x, z: at.z, yaw: Math.atan2(forward.x, forward.z) };
+    const seat = toWorld(pose, SEAT);
+    const ahead = toWorld(pose, [AHEAD[0] - offset * 4, AHEAD[1], AHEAD[2]]);
+    const behind = spot(angle - CAMERA_BACK / r, cameraR.current);
+    const target = spot(angle + 4.5 / r, r);
+    const eye = swayEye.current
+      .set(...seat)
+      .lerp(new THREE.Vector3(behind.x, CAMERA_HEIGHT, behind.z), view.current);
+    const look = swayLook.current
+      .set(...ahead)
+      .lerp(new THREE.Vector3(target.x, 0.8, target.z), view.current);
     shake.current = Math.max(0, shake.current - dt);
-    const jolt = shake.current * 0.5;
+    const jolt = shake.current * (0.12 + view.current * 0.38);
+    const rumble =
+      running && Math.abs(speed) > 1 ? Math.sin(clock.current * 23) * 0.006 : 0;
     camera.position.set(
       eye.x + (Math.random() - 0.5) * jolt,
-      height + (Math.random() - 0.5) * jolt,
+      eye.y + rumble + (Math.random() - 0.5) * jolt,
       eye.z + (Math.random() - 0.5) * jolt,
     );
-    camera.lookAt(target.x, look, target.z);
-    const fov = 62 + Math.max(0, speed) * 0.55;
+    camera.lookAt(look);
+    const fov =
+      THREE.MathUtils.lerp(COCKPIT_FOV, 62, view.current) +
+      Math.max(0, speed) * 0.45;
     if (Math.abs(camera.fov - fov) > 0.05) {
-      camera.fov = fov;
+      camera.fov = THREE.MathUtils.damp(camera.fov, fov, 8, dt);
       camera.updateProjectionMatrix();
     }
   });

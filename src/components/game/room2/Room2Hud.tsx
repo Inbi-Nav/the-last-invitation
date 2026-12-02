@@ -10,10 +10,11 @@ import styles from "./Room2Hud.module.css";
 export const useRoom2 = () => useSyncExternalStore(room2.subscribe, room2.get);
 
 const PROMPTS: Record<Exclude<Room2Focus, null>, string> = {
-  leave: "Leave the car",
-  potions: "Take the potions",
-  specialKey: "Take the Special Key",
-  gate: "Continue onward",
+  enter: "get into the car",
+  leave: "get out of the car",
+  potions: "take the potions",
+  specialKey: "take the Mysterious Key",
+  door: "open the door",
 };
 
 export default function Room2Hud({
@@ -33,9 +34,8 @@ export default function Room2Hud({
     focus,
     note,
   } = useRoom2();
-  const { hp } = useProgress();
+  const { hp, claimed } = useProgress();
   const over = status === "gameover";
-  const chasing = status === "ready" || status === "driving";
 
   useEffect(() => {
     if (!note) return;
@@ -69,24 +69,26 @@ export default function Room2Hud({
       {status === "loading" && (
         <div className={shared.notice}>The track is waking…</div>
       )}
+      {status === "approach" && active && !focus && (
+        <div className={shared.notice}>Walk to the car and get in</div>
+      )}
       {status === "ready" && active && (
         <div className={shared.notice}>
-          Press W or ↑ to start · A D steer · S reverse · Space brake
+          W or ↑ to start · A D steer · S reverse · Space brake · C camera
         </div>
       )}
-
-      {status === "victory" && (
-        <div className={styles.complete}>
+      {status === "onfoot" && active && !focus && !note && (
+        <div className={styles.objective}>
+          {claimed.specialKey && claimed.room2Potions
+            ? "Go through the door in the outer wall"
+            : `Collect the loot ${Number(claimed.specialKey ?? false) + Number(claimed.room2Potions ?? false)}/2`}
         </div>
       )}
-      {focus && active && !chasing && (
+      {focus && active && (
         <div className={screen.prompt}>
           <span>Press</span>
           <b>E</b>
-          <span>
-            to{" "}
-            {PROMPTS[focus].charAt(0).toLowerCase() + PROMPTS[focus].slice(1)}
-          </span>
+          <span>to {PROMPTS[focus]}</span>
         </div>
       )}
       {note && <div className={shared.subtitle}>{note}</div>}
@@ -123,7 +125,7 @@ export default function Room2Hud({
               onClick={() => {
                 progress.restoreHealth();
                 room2.reset();
-                room2.ready();
+                room2.retry();
               }}
             >
               Try Again

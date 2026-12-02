@@ -88,3 +88,19 @@
     transform: none;
   }
 }
+
+.objective {
+  position: absolute;
+  top: 1.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 0.45rem 1rem;
+  background: rgba(18, 8, 17, 0.72);
+  border: 1px solid rgba(211, 172, 99, 0.45);
+  font-family: "Creepster", "Nosifer", cursive;
+  font-size: 1rem;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  pointer-events: none;
+}

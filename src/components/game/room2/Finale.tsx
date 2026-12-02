@@ -1,28 +1,76 @@
-import { Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { sound } from "../../../audio/SoundEngine";
 import { progress } from "../../../game/progress/store";
-import { pushOut } from "../../../game/room1/combat";
 import { canUse } from "../../../game/room1/loot";
 import type { Sim } from "../../../game/room2/sim";
 import { room2, type Room2Status } from "../../../game/room2/store";
-import { MAX_R, MIN_R, clamp, spot } from "../../../game/room2/track";
-import { enterRoom3 } from "../../../game/room2/transitions";
+import { DOOR_SPOT, DOOR_YAW, spot } from "../../../game/room2/track";
 import { fitScale, useItemPieces } from "../../inventory/itemPieces";
 import AssetBoundary from "../../shared/AssetBoundary";
 import { PUZZLE_MODEL, puzzlePiece, standUp } from "../../shared/props";
 import { useProgress } from "../../shared/useProgress";
-import FpsControls from "../fpsControls";
+import DoorWalk from "../DoorWalk";
+import ExitDoor from "../room1/ExitDoor";
 import { VICTORY_SECONDS } from "./Driving";
 
 export const ROOM2_POTIONS = 2;
-const GATE = spot(-0.75, MAX_R + 0.3);
-const BOUNDS = { minX: -15, maxX: 15, minZ: -15, maxZ: 15 };
-const floorAt = () => 0;
-
 type At = { x: number; z: number };
+const DOOR: [number, number, number] = [DOOR_SPOT.x, 0, DOOR_SPOT.z];
+const PATH = [14.6, 16.2, 17.8, 19.4];
+
+function Gateway({ shown }: { shown: boolean }) {
+  if (!shown) return null;
+  return (
+    <>
+      <group position={DOOR} rotation={[0, DOOR_YAW, 0]}>
+        {[-1, 1].map((side) => (
+          <group key={side} position={[side * 1.35, 0, -0.1]}>
+            <mesh position={[0, 1.6, 0]}>
+              <boxGeometry args={[0.55, 3.2, 0.7]} />
+              <meshStandardMaterial color="#2c2230" roughness={0.9} />
+            </mesh>
+            <mesh position={[0, 3.35, 0]}>
+              <sphereGeometry args={[0.16, 14, 10]} />
+              <meshBasicMaterial color="#d95cff" toneMapped={false} />
+            </mesh>
+          </group>
+        ))}
+        <mesh position={[0, 3.3, -0.1]}>
+          <boxGeometry args={[3.25, 0.28, 0.7]} />
+          <meshStandardMaterial color="#2c2230" roughness={0.9} />
+        </mesh>
+        <pointLight
+          position={[0, 2.8, 1.6]}
+          color="#c46bff"
+          intensity={30}
+          distance={10}
+        />
+      </group>
+      {PATH.map((r) => (
+        <mesh key={r} rotation={[-Math.PI / 2, 0, 0]} position={[-r, 0.06, 0]}>
+          <circleGeometry args={[0.22, 20]} />
+          <meshBasicMaterial
+            color="#d95cff"
+            transparent
+            opacity={0.8}
+            toneMapped={false}
+            depthWrite={false}
+          />
+        </mesh>
+      ))}
+    </>
+  );
+}
 
 function Potions() {
   const piece = useItemPieces()[9];
@@ -44,14 +92,32 @@ function Potions() {
 
 function SpecialKey() {
   const { scene } = useGLTF(PUZZLE_MODEL);
-  const prop = useMemo(() => standUp(puzzlePiece(scene, "specialKey")), [scene]);
+  const prop = useMemo(
+    () => standUp(puzzlePiece(scene, "specialKey")),
+    [scene],
+  );
   const scale = 0.8 / Math.max(prop.size.x, prop.size.y);
   return (
-    <mesh geometry={prop.geometry} material={prop.material} scale={scale} position={[0, -(prop.size.y * scale) / 2, 0]} />
+    <mesh
+      geometry={prop.geometry}
+      material={prop.material}
+      scale={scale}
+      position={[0, -(prop.size.y * scale) / 2, 0]}
+    />
   );
 }
 
-function Pickup({ at, color, label, children }: { at: At; color: string; label: string; children: ReactNode }) {
+function Pickup({
+  at,
+  color,
+  label,
+  children,
+}: {
+  at: At;
+  color: string;
+  label: string;
+  children: ReactNode;
+}) {
   const group = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     if (!group.current) return;
@@ -75,34 +141,53 @@ function Pickup({ at, color, label, children }: { at: At; color: string; label: 
       </group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
         <ringGeometry args={[0.55, 0.72, 32]} />
-        <meshBasicMaterial color={color} transparent opacity={0.65} toneMapped={false} depthWrite={false} />
+        <meshBasicMaterial
+          color={color}
+          transparent
+          opacity={0.65}
+          toneMapped={false}
+          depthWrite={false}
+        />
       </mesh>
-      <pointLight position={[0, 1.6, 0]} color={color} intensity={7} distance={4} />
+      <pointLight
+        position={[0, 1.6, 0]}
+        color={color}
+        intensity={7}
+        distance={4}
+      />
     </group>
   );
 }
 
-/** Victory sequence, leaving the car, the rewards and the way onward. */
-export default function Finale({ sim, active, status }: { sim: Sim; active: boolean; status: Room2Status }) {
+export default function Finale({
+  sim,
+  active,
+  status,
+  onEnterRoom3,
+}: {
+  sim: Sim;
+  active: boolean;
+  status: Room2Status;
+  onEnterRoom3: () => void;
+}) {
   const camera = useThree((s) => s.camera);
   const { claimed } = useProgress();
   const [settled, setSettled] = useState(false);
+  const [doorShown, setDoorShown] = useState(false);
   const waited = useRef(0);
   const facing = useRef(new THREE.Vector3());
   const onFoot = status === "onfoot";
-  const won = status === "victory" || onFoot;
+  const won =
+    status === "victory" ||
+    status === "exiting" ||
+    onFoot ||
+    status === "leaving";
 
-  const places = useRef<{ car: At; potions: At; key: At; spawn: { x: number; z: number; lookAt: [number, number, number] } } | null>(null);
+  const places = useRef<{ potions: At; key: At } | null>(null);
   if (settled && !places.current) {
-    const { angle, r } = sim.car;
-    const stand = r > 10.9 ? r - 1.9 : r + 1.9;
-    const key = spot(angle + 7 / 10.9, 10.9);
-    places.current = {
-      car: spot(angle, r),
-      potions: spot(angle + 4.2 / 10.9, 10.9),
-      key,
-      spawn: { ...spot(angle, stand), lookAt: [key.x, 1, key.z] },
-    };
+    const { angle } = sim.car;
+    const along = (metres: number) => spot(angle + metres / 10.9, 10.9);
+    places.current = { potions: along(4.2), key: along(7) };
   }
   const here = places.current;
 
@@ -113,72 +198,64 @@ export default function Finale({ sim, active, status }: { sim: Sim; active: bool
   const potionsLeft = !claimed.room2Potions;
   const keyLeft = !claimed.specialKey;
 
+  useEffect(() => {
+    if (!onFoot || potionsLeft || keyLeft || doorShown) return;
+    setDoorShown(true);
+    sound.doorReveal();
+    room2.note(
+      "A door has opened in the outer wall. Follow the violet lights.",
+    );
+  }, [onFoot, potionsLeft, keyLeft, doorShown]);
+
   useFrame((_, delta) => {
     if (!won || !active) return;
     if (!settled) {
       waited.current += Math.min(delta, 0.05);
-      if (waited.current >= VICTORY_SECONDS) setSettled(true);
+      if (waited.current >= VICTORY_SECONDS && Math.abs(sim.car.speed) < 0.2)
+        setSettled(true);
       return;
     }
-    if (!onFoot) return room2.look("leave");
-    if (!here) return;
+    if (status === "victory") return room2.look("leave");
+    if (!onFoot || !here) return;
     camera.getWorldDirection(facing.current);
     const { x, z } = camera.position;
     const f = facing.current;
-    const near = (p: At, reach = 2.2) => canUse(x, z, f.x, f.z, p.x, p.z, reach);
+    const near = (p: At, reach = 2.2) =>
+      canUse(x, z, f.x, f.z, p.x, p.z, reach);
     room2.look(
-      potionsLeft && near(here.potions) ? "potions"
-        : keyLeft && near(here.key) ? "specialKey"
-          : !potionsLeft && !keyLeft && near(GATE, 2.6) ? "gate"
+      potionsLeft && near(here.potions)
+        ? "potions"
+        : keyLeft && near(here.key)
+          ? "specialKey"
+          : doorShown && near(DOOR_SPOT, 2.8)
+            ? "door"
             : null,
     );
   });
 
   useEffect(() => {
-    if (!active || !won) return;
+    if (!active || !onFoot) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== "KeyE" || e.repeat) return;
       const { focus } = room2.get();
-      if (focus === "leave") {
-        sound.carDoor();
-        room2.leaveCar();
-      } else if (focus === "potions" && progress.takeRoom2Potions(ROOM2_POTIONS)) {
+      if (focus === "potions" && progress.takeRoom2Potions(ROOM2_POTIONS)) {
         sound.pickup();
         room2.note(`${ROOM2_POTIONS} health potions added to your bag`);
       } else if (focus === "specialKey" && progress.takeSpecialKey()) {
         sound.solved();
-        room2.note("The Special Key is in your bag. Its door is not here.");
-      } else if (focus === "gate" && !enterRoom3()) {
-        sound.doorLocked();
-        room2.note("The way to the third room is still sealed.");
-      }
+        room2.note(
+          "The Mysterious Key is in your bag. Its door lies further in.",
+        );
+      } else if (focus === "door") {
+        sound.doorCreak();
+        room2.leaveRoom();
+        return;
+      } else return;
       room2.look(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [active, won]);
-
-  useEffect(() => {
-    if (!onFoot || !active) return;
-    const id = window.setTimeout(() => {
-      if (document.pointerLockElement) document.dispatchEvent(new Event("pointerlockchange"));
-    }, 60);
-    return () => window.clearTimeout(id);
-  }, [onFoot, active]);
-
-  const keepOnTrack = (position: THREE.Vector3) => {
-    if (here) {
-      const out = pushOut(position.x, position.z, here.car.x, here.car.z, 1.6);
-      position.x = out.x;
-      position.z = out.z;
-    }
-    const r = Math.hypot(position.x, position.z);
-    const kept = clamp(r, MIN_R - 0.3, MAX_R + 0.4);
-    if (r > 0 && kept !== r) {
-      position.x *= kept / r;
-      position.z *= kept / r;
-    }
-  };
+  }, [active, onFoot]);
 
   if (!won) return null;
   return (
@@ -190,22 +267,40 @@ export default function Finale({ sim, active, status }: { sim: Sim; active: bool
         </Pickup>
       )}
       {here && keyLeft && (
-        <Pickup at={here.key} color="#ffd25a" label="special key">
+        <Pickup at={here.key} color="#ffd25a" label="mysterious key">
           <SpecialKey />
         </Pickup>
       )}
-      {here && !potionsLeft && !keyLeft && (
-        <group position={[GATE.x, 0, GATE.z]}>
-          <mesh position={[0, 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[0.8, 1.05, 40]} />
-            <meshBasicMaterial color="#7fe0d0" toneMapped={false} />
-          </mesh>
-          <pointLight position={[0, 1.8, 0]} color="#7fe0d0" intensity={14} distance={7} />
-        </group>
-      )}
-      {onFoot && here && (
-        <FpsControls active={active} bounds={BOUNDS} floorAt={floorAt} spawn={here.spawn} onFrame={keepOnTrack} />
+      <Gateway shown={doorShown} />
+      <AssetBoundary
+        label="arena door"
+        fallback={<FallbackDoor shown={doorShown} />}
+      >
+        <Suspense fallback={null}>
+          <ExitDoor
+            shown={doorShown}
+            opening={status === "leaving"}
+            position={DOOR}
+            yaw={DOOR_YAW}
+          />
+        </Suspense>
+      </AssetBoundary>
+      {status === "leaving" && (
+        <DoorWalk door={DOOR} yaw={DOOR_YAW} onDone={onEnterRoom3} />
       )}
     </>
+  );
+}
+
+function FallbackDoor({ shown }: { shown: boolean }) {
+  if (!shown) return null;
+  return (
+    <mesh
+      position={[DOOR_SPOT.x, 1.4, DOOR_SPOT.z]}
+      rotation={[0, DOOR_YAW, 0]}
+    >
+      <boxGeometry args={[1.3, 2.8, 0.15]} />
+      <meshStandardMaterial color="#3a2018" emissive="#1a0b2a" />
+    </mesh>
   );
 }

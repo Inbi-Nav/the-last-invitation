@@ -5,12 +5,11 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
+import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import { sound } from "../../../audio/SoundEngine";
 import { newSim } from "../../../game/room2/sim";
 import { room2 } from "../../../game/room2/store";
-import { heading, spot } from "../../../game/room2/track";
 import AssetBoundary from "../../shared/AssetBoundary";
 import {
   CAR_MODEL,
@@ -18,17 +17,23 @@ import {
   carProp,
   obstacleProps,
 } from "../../shared/props";
+import { HALL_DOOR_MODEL, hallDoor } from "../../shared/hallDoor";
 import { Flashlight } from "../HauntedRoom";
 import { ARENA_MODEL, Arena, ArenaDressing, PlainArena } from "./Arena";
+import Boarding from "./Boarding";
 import Driving from "./Driving";
 import Finale from "./Finale";
 import { GHOSTS_MODEL, useGhostPieces } from "./models";
 import { useRoom2 } from "./Room2Hud";
 
 export function preloadRoom2() {
-  [ARENA_MODEL, CAR_MODEL, OBSTACLES_MODEL, GHOSTS_MODEL].forEach((url) =>
-    useGLTF.preload(url),
-  );
+  [
+    ARENA_MODEL,
+    CAR_MODEL,
+    OBSTACLES_MODEL,
+    GHOSTS_MODEL,
+    HALL_DOOR_MODEL,
+  ].forEach((url) => useGLTF.preload(url));
 }
 
 function FirstFrames({ onDrawn }: { onDrawn: () => void }) {
@@ -48,31 +53,26 @@ function Prepared({ onDrawn }: { onDrawn: () => void }) {
   const car = useGLTF(CAR_MODEL).scene;
   const obstacles = useGLTF(OBSTACLES_MODEL).scene;
   useGhostPieces();
+  const door = useGLTF(HALL_DOOR_MODEL).scene;
   useMemo(() => {
     carProp(car);
     obstacleProps(obstacles);
-  }, [car, obstacles]);
+    hallDoor(door);
+  }, [car, obstacles, door]);
   return <FirstFrames onDrawn={onDrawn} />;
 }
 
 function Chase({
   active,
   headlights,
+  onEnterRoom3,
 }: {
   active: boolean;
   headlights: boolean;
+  onEnterRoom3: () => void;
 }) {
   const { status } = useRoom2();
   const sim = useMemo(newSim, []);
-  const camera = useThree((s) => s.camera);
-
-  useEffect(() => {
-    const eye = spot(sim.car.angle - 0.6, sim.car.r);
-    const at = spot(sim.car.angle, sim.car.r);
-    const ahead = heading(sim.car.angle, 0);
-    camera.position.set(eye.x, 3.5, eye.z);
-    camera.lookAt(at.x + ahead.x * 4, 0.8, at.z + ahead.z * 4);
-  }, [camera, sim]);
 
   return (
     <>
@@ -82,7 +82,13 @@ function Chase({
         status={status}
         headlights={headlights}
       />
-      <Finale sim={sim} active={active} status={status} />
+      <Boarding sim={sim} active={active} status={status} />
+      <Finale
+        sim={sim}
+        active={active}
+        status={status}
+        onEnterRoom3={onEnterRoom3}
+      />
     </>
   );
 }
@@ -91,10 +97,12 @@ export default function Room2({
   active,
   flashlight,
   onReady,
+  onEnterRoom3,
 }: {
   active: boolean;
   flashlight: boolean;
   onReady: () => void;
+  onEnterRoom3: () => void;
 }) {
   const { run, status } = useSyncExternalStore(room2.subscribe, room2.get);
 
@@ -130,11 +138,14 @@ export default function Room2({
           <Prepared onDrawn={drawn} />
         </Suspense>
       </AssetBoundary>
-      <Flashlight enabled={flashlight && status === "onfoot"} />
+      <Flashlight
+        enabled={flashlight && (status === "onfoot" || status === "approach")}
+      />
       <group key={run}>
         <Chase
           active={active && status !== "loading"}
           headlights={flashlight}
+          onEnterRoom3={onEnterRoom3}
         />
       </group>
     </>
