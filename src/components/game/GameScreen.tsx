@@ -372,15 +372,7 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
       {phase === "room3" && (
         <Room3Hud active={fpsActive} onExit={exitToLobby} />
       )}
-      {phase === "corridor" && !roomFade && (
-        <div className={styles.ending}>
-          <h2>The corridor waits</h2>
-          <p>You escaped the Maze of Madness. To be continued…</p>
-          <button type="button" onClick={exitToLobby}>
-            Return to Lobby
-          </button>
-        </div>
-      )}
+
       {hasBag && (
         <BagHud canDrink={fpsActive} open={bagOpen} onToggle={() => canOpenBag && toggleBag()} />
       )}
