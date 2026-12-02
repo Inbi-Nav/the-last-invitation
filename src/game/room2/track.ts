@@ -22,3 +22,10 @@ export const clamp = (n: number, min: number, max: number) => Math.min(max, Math
 
 export const nearestLane = (r: number) =>
   LANES.reduce((best, lane) => (Math.abs(lane - r) < Math.abs(best - r) ? lane : best), LANES[0]);
+
+export const DOOR_SPOT = { x: -21.4, z: 0 };
+export const DOOR_YAW = Math.PI / 2;
+export const ESCAPE_R = 21.1;
+export const BARRIERS = [
+  { x: -8.2, z: -12.2 }, { x: 7.9, z: -14.9 }, { x: 16, z: -0.7 }, { x: -13.4, z: 11.5 },
+];

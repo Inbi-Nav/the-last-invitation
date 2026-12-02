@@ -1,9 +1,10 @@
-/** What the Room 2 HUD needs to know. */
 import { takeHit } from "../room1/combat";
 import { progress } from "../progress/store";
 
-export type Room2Status = "loading" | "ready" | "driving" | "gameover" | "victory" | "onfoot";
-export type Room2Focus = "leave" | "potions" | "specialKey" | "gate" | null;
+export type Room2Status =
+  | "loading" | "approach" | "entering" | "ready" | "driving" | "gameover"
+  | "victory" | "exiting" | "onfoot" | "leaving";
+export type Room2Focus = "enter" | "leave" | "potions" | "specialKey" | "door" | null;
 
 export interface Room2State {
   status: Room2Status;
@@ -16,11 +17,12 @@ export interface Room2State {
   focus: Room2Focus;
   note: string;
   run: number;
+  chaseView: boolean;
 }
 
 const initial = (run: number): Room2State => ({
   status: "loading", wave: 0, progress: 0, speed: 0, hits: 0, protectedUntil: 0,
-  banner: "", focus: null, note: "", run,
+  banner: "", focus: null, note: "", run, chaseView: false,
 });
 
 let state = initial(0);
@@ -46,7 +48,19 @@ export const room2 = {
     listeners.forEach((l) => l());
   },
   ready() {
+    if (state.status === "loading") set({ status: "approach" });
+  },
+  retry() {
     if (state.status === "loading") set({ status: "ready" });
+  },
+  board() {
+    if (state.status === "approach") set({ status: "entering", focus: null });
+  },
+  seated() {
+    if (state.status === "entering") set({ status: "ready" });
+  },
+  toggleView() {
+    set({ chaseView: !state.chaseView });
   },
   start() {
     if (state.status === "ready") set({ status: "driving" });
@@ -70,7 +84,13 @@ export const room2 = {
     if (state.status === "driving") set({ status: "victory", banner: "" });
   },
   leaveCar() {
-    if (state.status === "victory") set({ status: "onfoot", focus: null });
+    if (state.status === "victory") set({ status: "exiting", focus: null });
+  },
+  stoodUp() {
+    if (state.status === "exiting") set({ status: "onfoot" });
+  },
+  leaveRoom() {
+    if (state.status === "onfoot") set({ status: "leaving", focus: null });
   },
   banner(banner: string) {
     set({ banner });
