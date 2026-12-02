@@ -1,6 +1,7 @@
 import { calmScore, chaseScore, type Stage } from "./room2Audio";
+import { mazeScore } from "./room3Audio";
 type Ambience =
-  | "none" | "exterior" | "interior" | "lobby" | "room1" | "room2" | "victory";
+  | "none" | "exterior" | "interior" | "lobby" | "room1" | "room2" | "room3" | "victory";
 
 export interface SampleHandle {
   duration: number;
@@ -633,6 +634,24 @@ class SoundEngine {
     this.tone("sawtooth", 139, 139, 0.14, 0.7, 0.18);
   }
 
+  soulBolt() {
+    if (!this.ready()) return;
+    this.tone("sawtooth", 880, 180, 0.12, 0.35);
+    this.burstNoise("highpass", 2600, 0.16, 0.25);
+  }
+  spiritWard() {
+    if (!this.ready()) return;
+    [196, 294, 392].forEach((f, i) => this.tone("sine", f, f * 1.5, 0.13, 1.4, i * 0.07));
+  }
+  ghostSight() {
+    if (!this.ready()) return;
+    [740, 1108, 1480].forEach((f, i) => this.tone("triangle", f, f * 0.98, 0.07, 1.1, i * 0.12));
+  }
+  spikes() {
+    if (!this.ready()) return;
+    this.burstNoise("highpass", 4200, 0.18, 0.18);
+    this.tone("square", 310, 90, 0.07, 0.16);
+  }
   carDoor() {
     if (!this.ready()) return;
     this.burstNoise("lowpass", 700, 0.45, 0.12);
@@ -650,6 +669,7 @@ class SoundEngine {
     if (a === "room1") this.startRoom1();
     if (a === "room2") this.startScore(chaseScore);
     if (a === "victory") this.startScore(calmScore);
+    if (a === "room3") this.startScore(mazeScore);
   }
 
   private keep(...n: AudioNode[]) { this.ambienceNodes.push(...n); }
