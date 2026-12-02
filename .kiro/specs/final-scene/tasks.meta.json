@@ -1,0 +1,293 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Add a `CorridorDebris` inline sub-component (or plain JSX block) inside `Corridor.tsx`": [
+      {
+        "executionId": "fc340c5c-97da-497f-b3aa-d4041f56589d",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796203323714
+      },
+      {
+        "executionId": "fc340c5c-97da-497f-b3aa-d4041f56589d",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796203377691
+      }
+    ],
+    "1.2 Confirm debris is visible and non-blocking at runtime; adjust offsets if any piece clips into the walk path": [
+      {
+        "executionId": "fc340c5c-97da-497f-b3aa-d4041f56589d",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796203380581
+      },
+      {
+        "executionId": "fc340c5c-97da-497f-b3aa-d4041f56589d",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796203416389
+      }
+    ],
+    "2.1 Create `src/components/game/CorridorDoor.tsx`": [
+      {
+        "executionId": "eb965121-29ac-4af7-aa6a-6870dddc52c1",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796204090037
+      },
+      {
+        "executionId": "eb965121-29ac-4af7-aa6a-6870dddc52c1",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796204214888
+      }
+    ],
+    "2.2 Implement proximity detection and E-key interaction in `CorridorDoor.tsx`": [
+      {
+        "executionId": "eb965121-29ac-4af7-aa6a-6870dddc52c1",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796204218229
+      },
+      {
+        "executionId": "eb965121-29ac-4af7-aa6a-6870dddc52c1",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796204220729
+      }
+    ],
+    "2.3 Add `<Html>` proximity prompt in `CorridorDoor.tsx`": [
+      {
+        "executionId": "eb965121-29ac-4af7-aa6a-6870dddc52c1",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796204223375
+      },
+      {
+        "executionId": "eb965121-29ac-4af7-aa6a-6870dddc52c1",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796204225836
+      }
+    ],
+    "2.4 Add `onThrough?: () => void` prop to `Corridor.tsx` and render `<CorridorDoor>`": [
+      {
+        "executionId": "eb965121-29ac-4af7-aa6a-6870dddc52c1",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796204229243
+      },
+      {
+        "executionId": "eb965121-29ac-4af7-aa6a-6870dddc52c1",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796204232071
+      }
+    ],
+    "2.5 Confirm `tsc -b` passes with zero errors after door additions": [
+      {
+        "executionId": "eb965121-29ac-4af7-aa6a-6870dddc52c1",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796204234494
+      },
+      {
+        "executionId": "eb965121-29ac-4af7-aa6a-6870dddc52c1",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796204236786
+      }
+    ],
+    "3.1 Create `src/components/shared/ballroomModel.ts`": [
+      {
+        "executionId": "e75b8d10-1885-4363-9356-5f45e11ad306",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796204611192
+      },
+      {
+        "executionId": "e75b8d10-1885-4363-9356-5f45e11ad306",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796204681974
+      }
+    ],
+    "4.1 Create `src/components/game/Ballroom.tsx` with props `{ active, flashlight, onReady, onExit, storm }`": [
+      {
+        "executionId": "13abcab0-d089-4f10-bc0c-16ce95d5dd2c",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796205215072
+      },
+      {
+        "executionId": "13abcab0-d089-4f10-bc0c-16ce95d5dd2c",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796205341561
+      }
+    ],
+    "4.2 Add `FpsControls` with placeholder `BALLROOM_BOUNDS` and `BALLROOM_SPAWN` constants": [
+      {
+        "executionId": "13abcab0-d089-4f10-bc0c-16ce95d5dd2c",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796205344477
+      },
+      {
+        "executionId": "13abcab0-d089-4f10-bc0c-16ce95d5dd2c",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796205347569
+      }
+    ],
+    "5.1 Create `src/components/game/BallroomAssembly.tsx`": [
+      {
+        "executionId": "9dfad288-ee62-4158-8a80-9c08d880e067",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796205989120
+      },
+      {
+        "executionId": "9dfad288-ee62-4158-8a80-9c08d880e067",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796206488915
+      }
+    ],
+    "5.2 Add Clown and GhostFigures to `BallroomAssembly.tsx`": [
+      {
+        "executionId": "9dfad288-ee62-4158-8a80-9c08d880e067",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796206492369
+      },
+      {
+        "executionId": "9dfad288-ee62-4158-8a80-9c08d880e067",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796206496148
+      }
+    ],
+    "5.3 Import `BallroomAssembly` in `Ballroom.tsx` and pass `storm` prop": [
+      {
+        "executionId": "9dfad288-ee62-4158-8a80-9c08d880e067",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796206502681
+      },
+      {
+        "executionId": "9dfad288-ee62-4158-8a80-9c08d880e067",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796206506052
+      }
+    ],
+    "6.1 Add cinematic state machine to `Ballroom.tsx`": [
+      {
+        "executionId": "337e12d3-8b10-4d56-b102-1f473d251328",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796206778279
+      },
+      {
+        "executionId": "337e12d3-8b10-4d56-b102-1f473d251328",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796206949088
+      }
+    ],
+    "6.2 Create `src/components/game/Ballroom.module.css`": [
+      {
+        "executionId": "337e12d3-8b10-4d56-b102-1f473d251328",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796206951656
+      },
+      {
+        "executionId": "337e12d3-8b10-4d56-b102-1f473d251328",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796206953999
+      }
+    ],
+    "6.3 Render cinematic overlay in `Ballroom.tsx`": [
+      {
+        "executionId": "337e12d3-8b10-4d56-b102-1f473d251328",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796206956776
+      },
+      {
+        "executionId": "337e12d3-8b10-4d56-b102-1f473d251328",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796206959548
+      }
+    ],
+    "7.1 Add `\"ballroom\"` to the `Phase` union type in `GameScreen.tsx`": [
+      {
+        "executionId": "6460f024-4dd1-4bfd-862d-999be15394a6",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796207254278
+      },
+      {
+        "executionId": "6460f024-4dd1-4bfd-862d-999be15394a6",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796207384585
+      }
+    ],
+    "7.2 Add `\"ballroom\"` to the `inside` boolean expression in `GameScreen.tsx`": [
+      {
+        "executionId": "6460f024-4dd1-4bfd-862d-999be15394a6",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796207387543
+      },
+      {
+        "executionId": "6460f024-4dd1-4bfd-862d-999be15394a6",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796207390294
+      }
+    ],
+    "7.3 Implement `enterBallroom` callback in `GameScreen.tsx`": [
+      {
+        "executionId": "6460f024-4dd1-4bfd-862d-999be15394a6",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796207393013
+      },
+      {
+        "executionId": "6460f024-4dd1-4bfd-862d-999be15394a6",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796207697386
+      }
+    ],
+    "7.4 Pass `onThrough={enterBallroom}` to `<Corridor>` in `GameScreen.tsx`": [
+      {
+        "executionId": "6460f024-4dd1-4bfd-862d-999be15394a6",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796207700759
+      },
+      {
+        "executionId": "6460f024-4dd1-4bfd-862d-999be15394a6",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796207703329
+      }
+    ],
+    "7.5 Add `useEffect` to call `preloadBallroom()` when `phase === \"corridor\"` in `GameScreen.tsx`": [
+      {
+        "executionId": "6460f024-4dd1-4bfd-862d-999be15394a6",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796207706956
+      },
+      {
+        "executionId": "6460f024-4dd1-4bfd-862d-999be15394a6",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796207710082
+      }
+    ],
+    "7.6 Add `\"ballroom\"` case to `useAmbience` selector in `GameScreen.tsx`": [
+      {
+        "executionId": "6460f024-4dd1-4bfd-862d-999be15394a6",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796207712949
+      },
+      {
+        "executionId": "6460f024-4dd1-4bfd-862d-999be15394a6",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796207717164
+      }
+    ],
+    "7.7 Render `<Ballroom active={...} flashlight={flashlight} onReady={...} onExit={exitToLobby} storm={storm} />` when `phase === \"ballroom\"` in `GameScreen.tsx`": [
+      {
+        "executionId": "6460f024-4dd1-4bfd-862d-999be15394a6",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796207720344
+      },
+      {
+        "executionId": "6460f024-4dd1-4bfd-862d-999be15394a6",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796207723229
+      }
+    ],
+    "7.8 Confirm `tsc -b` passes with zero errors after full integration": [
+      {
+        "executionId": "6460f024-4dd1-4bfd-862d-999be15394a6",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796207728643
+      },
+      {
+        "executionId": "6460f024-4dd1-4bfd-862d-999be15394a6",
+        "chatSessionId": "sess_ac96de7e-2131-453f-b3bd-fdd37624ba2b",
+        "timestamp": 1796207731575
+      }
+    ]
+  }
+}

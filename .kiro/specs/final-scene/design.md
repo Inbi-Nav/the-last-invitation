@@ -84,7 +84,7 @@ and a plain `<meshStandardMaterial color="#3a2a1a" roughness={1} />` to suggest 
 
 ```ts
 interface CorridorDoorProps {
-  cameraRef: React.RefObject<THREE.Camera>;
+  active: boolean;
   onThrough: () => void;
 }
 ```
@@ -147,7 +147,7 @@ const [cinematic, setCinematic] = useState<CinematicState>("playing");
 ```
 
 State transitions (driven by `useEffect` + `setTimeout`):
-- `"playing"` → `"welcome"` immediately on mount (scene is ready, start cinematic).
+- `"playing"` → `"welcome"` when the player walks within 4 m of the ballroom centre.
 - `"welcome"` → `"fading"` after `WELCOME_DURATION` (3 000 ms).
 - `"fading"` → `"title"` after the CSS fade-out transition completes (800 ms).
 - `"title"` is terminal; "Return to Lobby" button calls `onExit`.
@@ -229,8 +229,7 @@ const enterBallroom = useCallback(() => {
 }, []);
 ```
 
-`useAmbience` gains a `"ballroom"` case. `SoundEngine` already silently ignores unregistered
-ambience strings, so no engine change is needed until a music track is authored.
+`useAmbience` gains a `"ballroom"` case. `SoundEngine` resolves `"ballroom"` to `"interior"` ambience as a fallback.
 
 The existing `storm` ref already in `GameScreen` is passed through:
 `<Ballroom storm={storm} ... />`.
@@ -242,15 +241,15 @@ The existing `storm` ref already in `GameScreen` is passed through:
 No new persistent data is introduced. The `Progress` store and `Bag` interface are unchanged.
 The Ballroom is a linear closing sequence; there is nothing to save or restore.
 
-Constant values that parameterise the scene (adjustable after first in-engine measurement):
+Constant values that parameterise the scene:
 
 | Constant | Initial value | Purpose |
 |----------|--------------|---------|
-| `DOOR_Z` | `-41` | Door mesh z position |
-| `DOOR_PROMPT_DIST` | `2` | Metres from door to show prompt and accept E |
+| `DOOR_Z` | `-41.8` | Door mesh z position |
+| `DOOR_PROMPT_DIST` | `4.0` | Metres from door to show prompt and accept E |
 | `BALLROOM_MODEL` | `"/models/ball-room.glb"` | Asset path |
-| `BALLROOM_BOUNDS` | `{minX:-12, maxX:12, minZ:-16, maxZ:16}` | FPS nav limits |
-| `BALLROOM_SPAWN` | `{x:0, z:14, lookAt:[0,1.6,0]}` | Player start position |
+| `BALLROOM_BOUNDS` | `{minX:-10, maxX:10, minZ:-14, maxZ:14}` | FPS nav limits |
+| `BALLROOM_SPAWN` | `{x:0, z:12, lookAt:[0,1.6,0]}` | Player start position |
 | `WELCOME_DURATION` | `3000` | Ms the welcome overlay is shown |
 
 ---
@@ -272,6 +271,5 @@ Constant values that parameterise the scene (adjustable after first in-engine me
 ## Out of Scope
 
 - Ballroom puzzle or interactive mechanic
-- Custom ballroom music (audio asset not yet available)
 - Credits sequence beyond the closing title card
 - Any refactor of rooms 1–3 or the corridor geometry

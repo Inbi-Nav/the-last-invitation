@@ -17,6 +17,8 @@ import BagPanel from "../shared/BagPanel";
 import Room3, { preloadRoom3, useRoom3 } from "./room3/Room3";
 import Room3Hud from "./room3/Room3Hud";
 import Corridor from "./Corridor";
+import Ballroom from "./Ballroom";
+import { preloadBallroom } from "../shared/ballroomModel";
 import { room3 } from "../../game/room3/store";
 import { ROOM3_SAMPLES } from "../../game/room3/samples";
 import { PUZZLE_MODEL } from "../shared/props";
@@ -48,7 +50,8 @@ type Phase =
   | "room"
   | "room2"
   | "room3"
-  | "corridor";
+  | "corridor"
+  | "ballroom";
 
 const devRoom = (): "room2" | "room3" | null => {
   if (!import.meta.env.DEV) return null;
@@ -57,9 +60,7 @@ const devRoom = (): "room2" | "room3" | null => {
 };
 
 export default function GameScreen({ onExit }: { onExit: () => void }) {
-  const [phase, setPhase] = useState<Phase>(() =>
-    devRoom() ?? "loading",
-  );
+  const [phase, setPhase] = useState<Phase>(() => devRoom() ?? "loading");
   const [whiteIn, setWhiteIn] = useState(false);
   const [revealed, setRevealed] = useState(() => devRoom() !== null);
   const [showInstructions, setShowInstructions] = useState(false);
@@ -78,14 +79,16 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
     phase === "room" ||
     phase === "room2" ||
     phase === "room3" ||
-    phase === "corridor";
+    phase === "corridor" ||
+    phase === "ballroom";
   const { status: chase } = useRoom2();
   const won =
     chase === "victory" ||
     chase === "exiting" ||
     chase === "onfoot" ||
     chase === "leaving";
-  const seated = chase === "ready" || chase === "driving" || chase === "gameover";
+  const seated =
+    chase === "ready" || chase === "driving" || chase === "gameover";
   const { panel: maze, status: mazeStatus } = useRoom3();
   const dead =
     (phase === "room2" && chase === "gameover") ||
@@ -99,10 +102,12 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
       : phase === "room3"
         ? "room3"
         : phase === "room"
-            ? "room1"
-        : inside
-          ? "interior"
-          : "exterior",
+          ? "room1"
+          : phase === "ballroom"
+            ? "interior"
+            : inside
+              ? "interior"
+              : "exterior",
   );
 
   useEffect(() => {
@@ -131,6 +136,7 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
       preloadRoom3();
     }
     if (phase === "room3") void sound.preload(ROOM3_SAMPLES);
+    if (phase === "corridor") preloadBallroom();
   }, [phase]);
 
   useEffect(() => {
@@ -195,7 +201,8 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
       phase === "room" ||
       phase === "room2" ||
       phase === "room3" ||
-      phase === "corridor") &&
+      phase === "corridor" ||
+      phase === "ballroom") &&
     !bagOpen &&
     !menuOpen &&
     !showInstructions &&
@@ -211,7 +218,11 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     if (!canOpenBag) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === "KeyB" && !e.repeat && !(e.target instanceof HTMLInputElement))
+      if (
+        e.code === "KeyB" &&
+        !e.repeat &&
+        !(e.target instanceof HTMLInputElement)
+      )
         toggleBag();
     };
     window.addEventListener("keydown", onKey);
@@ -261,6 +272,16 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
     roomTimers.current.forEach((id) => window.clearTimeout(id));
     roomTimers.current = [
       window.setTimeout(() => setPhase("corridor"), 700),
+      window.setTimeout(() => setRoomFade(false), 3000),
+    ];
+  }, []);
+
+  const enterBallroom = useCallback(() => {
+    setBagOpen(false);
+    setRoomFade(true);
+    roomTimers.current.forEach((id) => window.clearTimeout(id));
+    roomTimers.current = [
+      window.setTimeout(() => setPhase("ballroom"), 700),
       window.setTimeout(() => setRoomFade(false), 3000),
     ];
   }, []);
@@ -331,6 +352,16 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
               active={fpsActive}
               flashlight={flashlight}
               onReady={onRoom2Ready}
+              onThrough={enterBallroom}
+            />
+          )}
+          {phase === "ballroom" && (
+            <Ballroom
+              active={fpsActive}
+              flashlight={flashlight}
+              onReady={onRoom2Ready}
+              onExit={exitToLobby}
+              storm={storm}
             />
           )}
         </Suspense>
@@ -374,7 +405,11 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
       )}
 
       {hasBag && (
-        <BagHud canDrink={fpsActive} open={bagOpen} onToggle={() => canOpenBag && toggleBag()} />
+        <BagHud
+          canDrink={fpsActive}
+          open={bagOpen}
+          onToggle={() => canOpenBag && toggleBag()}
+        />
       )}
       {hasBag && bagOpen && <BagPanel onClose={closeBag} />}
 
@@ -384,7 +419,9 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
 
       {inside && (
         <div className={styles.equipment}>
-          <span>{phase === "room2" && seated ? "Headlights" : "Flashlight"}</span>
+          <span>
+            {phase === "room2" && seated ? "Headlights" : "Flashlight"}
+          </span>
           <b>{flashlight ? "ON" : "OFF"}</b>
           <em>[F]</em>
         </div>

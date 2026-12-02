@@ -4,7 +4,7 @@
 
 After escaping the Maze of Madness the player walks through a gothic corridor, discovers a closed
 wooden door at the far end, and enters the Ballroom — the game's climax and ending. This document
-covers everything from the corridor's current state through the full Ballroom welcome sequence.
+defines all requirements that have been implemented.
 
 ---
 
@@ -68,7 +68,7 @@ The player can walk freely within the Ballroom bounds.
 
 **Acceptance criteria:**
 - `FpsControls` is active when `active` is true.
-- Movement is bounded to the ballroom floor area.
+- Movement is bounded within `BALLROOM_BOUNDS`.
 - The flashlight responds to the `flashlight` prop.
 
 #### 2.4 Returning characters — welcome assembly
@@ -99,8 +99,7 @@ The Ballroom has its own audio ambience distinct from the corridor.
 
 **Acceptance criteria:**
 - `useAmbience("ballroom")` is called while the ballroom phase is active.
-- `SoundEngine` recognises `"ballroom"` without throwing (a no-op fallback is acceptable until
-  music is authored).
+- `useAmbience("ballroom")` resolves to `"interior"` ambience as a fallback; no audio track is required.
 
 ---
 
