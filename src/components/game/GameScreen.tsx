@@ -18,7 +18,9 @@ import Room3, { preloadRoom3, useRoom3 } from "./room3/Room3";
 import Room3Hud from "./room3/Room3Hud";
 import Corridor from "./Corridor";
 import Ballroom from "./Ballroom";
-import { preloadBallroom } from "../shared/ballroomModel";
+import { preloadGuests } from "./final-scene/Guests";
+import { stopFinalAudio } from "./final-scene/audio";
+import "./final-scene/final-scene.css";
 import { room3 } from "../../game/room3/store";
 import { ROOM3_SAMPLES } from "../../game/room3/samples";
 import { PUZZLE_MODEL } from "../shared/props";
@@ -104,7 +106,7 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
         : phase === "room"
           ? "room1"
           : phase === "ballroom"
-            ? "interior"
+            ? "none"
             : inside
               ? "interior"
               : "exterior",
@@ -122,6 +124,8 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
   }, []);
 
   const exitToLobby = useCallback(() => {
+    stopFinalAudio();
+    document.exitPointerLock?.();
     progress.wipe();
     room1.reset();
     room2.reset();
@@ -136,7 +140,7 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
       preloadRoom3();
     }
     if (phase === "room3") void sound.preload(ROOM3_SAMPLES);
-    if (phase === "corridor") preloadBallroom();
+    if (phase === "corridor") preloadGuests();
   }, [phase]);
 
   useEffect(() => {
@@ -189,12 +193,12 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     if (!inside || menuOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === "KeyF" && !(e.target instanceof HTMLInputElement))
+      if (phase !== "corridor" && phase !== "ballroom" && e.code === "KeyF" && !(e.target instanceof HTMLInputElement))
         setFlashlight((v) => !v);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [inside, menuOpen]);
+  }, [inside, menuOpen, phase]);
 
   const fpsActive =
     (phase === "exploring" ||
@@ -267,6 +271,7 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
   }, []);
 
   const enterCorridor = useCallback(() => {
+    setFlashlight(false);
     setBagOpen(false);
     setRoomFade(true);
     roomTimers.current.forEach((id) => window.clearTimeout(id));
@@ -417,7 +422,7 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
         <InstructionsPanel onStart={dismissInstructions} />
       )}
 
-      {inside && (
+      {inside && phase !== "corridor" && phase !== "ballroom" && (
         <div className={styles.equipment}>
           <span>
             {phase === "room2" && seated ? "Headlights" : "Flashlight"}

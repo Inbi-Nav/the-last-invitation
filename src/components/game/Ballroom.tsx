@@ -1,150 +1,139 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { SceneOverlay } from "./final-scene/Overlay";
+import "./final-scene/debug";
 import { useFrame, useThree } from "@react-three/fiber";
-import { useGLTF } from "@react-three/drei";
-import * as THREE from "three";
-import type { MutableRefObject } from "react";
-import { GAME_FOV } from "../../game/prepareAsset";
-import { useRelock } from "./shared3d";
-import { Flashlight } from "./HauntedRoom";
 import FpsControls from "./fpsControls";
-import { BALLROOM_MODEL, ballroomScene } from "../shared/ballroomModel";
-import type { StormState } from "../../utils/storm";
-import BallroomAssembly from "./BallroomAssembly";
-import styles from "./Ballroom.module.css";
-
-const BALLROOM_BOUNDS = {
-  minX: -10,
-  maxX: 10,
-  minZ: -14,
-  maxZ: 14,
-};
-
-const BALLROOM_SPAWN = {
-  x: 0,
-  z: 12,
-  lookAt: [0, 1.6, 0] as [number, number, number],
-};
-
-const floor = () => 0;
-
-type CinematicState = "playing" | "welcome" | "fading" | "title";
-
-interface BallroomProps {
-  active: boolean;
-  flashlight: boolean;
-  onReady: () => void;
-  onExit: () => void;
-  storm: MutableRefObject<StormState>;
-}
-
+import { BallroomArchitecture } from "./final-scene/Architecture";
+import Guests from "./final-scene/Guests";
+import { BallroomDecorations } from "./final-scene/Decorations";
+import { CelebrationEffects } from "./final-scene/Effects";
+import { SceneButton } from "./final-scene/Button";
+import {
+  ballroomBounds,
+  ballroomFloor,
+  ballroomSpawn,
+  createEnding,
+  stepEnding,
+  type EndingPhase,
+} from "./final-scene/rules";
+import {
+  startBallroomAudio,
+  celebrateAudio,
+  fadeFinalAudio,
+  stopFinalAudio,
+} from "./final-scene/audio";
 export default function Ballroom({
   active,
-  flashlight,
   onReady,
   onExit,
-  storm,
-}: BallroomProps) {
-
+  flashlight: _flashlight = false,
+  storm: _storm,
+}: {
+  active: boolean;
+  onReady: () => void;
+  onExit: () => void;
+  flashlight?: boolean;
+  storm?: unknown;
+}) {
   const camera = useThree((s) => s.camera);
-  useRelock(active);
-
-  const [cinematic, setCinematic] = useState<CinematicState>("playing");
-  const cinematicRef = useRef<CinematicState>("playing");
-  const triggered = useRef(false);
-  const timers = useRef<number[]>([]);
-  const centerPos = useRef(new THREE.Vector3(0, 0, 0));
-
+  const ending = useRef(createEnding());
+  const [phase, setPhase] = useState<EndingPhase>("waiting");
+  const [showWelcome, setShowWelcome] = useState(false);
+  const fade = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if ("fov" in camera) {
-      (camera as THREE.PerspectiveCamera).fov = GAME_FOV;
-      (camera as THREE.PerspectiveCamera).updateProjectionMatrix();
-    }
-    onReady();
-  }, [camera, onReady]);
-
-  useEffect(() => {
-    return () => timers.current.forEach((id) => window.clearTimeout(id));
+    startBallroomAudio();
+    return stopFinalAudio;
   }, []);
-
-  useFrame(() => {
-    if (triggered.current || cinematicRef.current !== "playing") return;
-    const dist = camera.position.distanceTo(centerPos.current);
-    if (dist > 4) return;
-    triggered.current = true;
-    document.exitPointerLock?.();
-    setCinematic("welcome");
-    cinematicRef.current = "welcome";
-    timers.current.push(
-      window.setTimeout(() => {
-        setCinematic("fading");
-        cinematicRef.current = "fading";
-      }, 3000),
-      window.setTimeout(() => {
-        setCinematic("title");
-        cinematicRef.current = "title";
-      }, 3800),
-    );
-  });
-
-  const { scene } = useGLTF(BALLROOM_MODEL);
-
-  const preparedScene = useMemo(() => {
-    ballroomScene(scene);
-    const box = new THREE.Box3().setFromObject(scene);
-    scene.position.y = -box.min.y;
-    return scene;
-  }, [scene]);
-
+  const loaded = useCallback(() => onReady(), [onReady]);
+  const advance = useCallback(
+    (dt: number) => {
+      const previous = ending.current.phase;
+      stepEnding(
+        ending.current,
+        camera.position,
+        dt,
+        active || ending.current.phase === "fading",
+      );
+      if (ending.current.phase !== previous) {
+        setPhase(ending.current.phase);
+        if (ending.current.phase === "celebrating") {
+          celebrateAudio();
+          setShowWelcome(true);
+        }
+        if (ending.current.phase === "fading") {
+          fadeFinalAudio();
+          document.exitPointerLock?.();
+        }
+        if (ending.current.phase === "title") document.exitPointerLock?.();
+      }
+      if (
+        ending.current.phase === "celebrating" &&
+        ending.current.elapsed > 7 &&
+        showWelcome
+      )
+        setShowWelcome(false);
+      if (fade.current)
+        fade.current.style.opacity =
+          ending.current.phase === "fading"
+            ? String(Math.min(1, ending.current.elapsed / 3.5))
+            : "0";
+    },
+    [active, camera, showWelcome],
+  );
+  useFrame((_, dt) => advance(Math.min(dt, 0.05)));
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const api = window.__game;
+    if (!api) return;
+    api.ending = () => ({ ...ending.current });
+    api.sim = (seconds) => {
+      for (let t = 0; t < seconds; t += 0.05) advance(0.05);
+    };
+  }, [advance]);
+  const celebrate = phase !== "waiting";
   return (
     <>
-      <color attach="background" args={["#0a0608"]} />
-      <fog attach="fog" args={["#0a0608", 6, 40]} />
-      <hemisphereLight args={["#3a2050", "#1a0810", 0.4]} />
-
-      <pointLight position={[0, 4, 0]} color="#c8842a" intensity={3} distance={20} />
-
-      <pointLight position={[-8, 3, -4]} color="#6a3080" intensity={2} distance={15} />
-      <pointLight position={[8, 3, -4]} color="#6a3080" intensity={2} distance={15} />
-
-      <Flashlight enabled={flashlight} />
-
-      <primitive object={preparedScene} />
-
-      <BallroomAssembly storm={storm} />
-
+      <BallroomArchitecture celebrating={celebrate} />
+      <BallroomDecorations />
+      <Guests celebrating={celebrate} onLoaded={loaded} />
+      <CelebrationEffects celebrating={celebrate} />
       <FpsControls
-        active={active && cinematic === "playing"}
-        bounds={BALLROOM_BOUNDS}
-        floorAt={floor}
-        spawn={BALLROOM_SPAWN}
+        active={active && (phase === "waiting" || phase === "celebrating")}
+        bounds={ballroomBounds}
+        floorAt={ballroomFloor}
+        spawn={ballroomSpawn}
       />
-
-      {cinematic !== "playing" && createPortal(
-        <>
-          <div
-            className={[
-              styles.veil,
-              cinematic === "fading" ? styles.veilFading : "",
-              cinematic === "title" ? styles.veilTitle : "",
-            ].join(" ").trim()}
-          />
-
-          {cinematic === "welcome" && (
-            <div className={styles.welcomeMsg}>
-              <p>Welcome. We&apos;ve been waiting for you.</p>
-            </div>
-          )}
-
-          {cinematic === "title" && (
-            <div className={styles.titleCard}>
-              <h2>THE LAST INVITATION</h2>
-              <button onClick={onExit}>Return to Lobby</button>
-            </div>
-          )}
-        </>,
-        document.body,
-      )}
+      <SceneOverlay>
+        {showWelcome && phase === "celebrating" && (
+          <div className="scene-toast">
+            <h2>CONGRATULATIONS!</h2>
+            <p>YOU MADE IT!</p>
+          </div>
+        )}
+        <div
+          ref={fade}
+          className="scene-transition"
+          style={{ opacity: 0, transition: "none" }}
+        />
+        {phase === "title" && (
+          <div className="scene-ending" style={{ pointerEvents: "auto" }}>
+            <div className="ornament">✦</div>
+            <p>
+              Thanks for accepting our invitation to play in this escape room.
+            </p>
+            <div className="scene-divider">◇</div>
+            <h2>THE LAST INVITATION</h2>
+            <SceneButton
+              onClick={() => {
+                stopFinalAudio();
+                onExit();
+              }}
+            >
+              RETURN TO LOBBY <span aria-hidden>→</span>
+            </SceneButton>
+          </div>
+        )}
+      </SceneOverlay>
     </>
   );
 }

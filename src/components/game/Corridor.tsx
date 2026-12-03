@@ -1,306 +1,155 @@
-import { useEffect, useRef } from "react";
-import { useFrame, useThree } from "@react-three/fiber";
-import { GAME_FOV } from "../../game/prepareAsset";
+import { useEffect, useMemo } from "react";
+import { useThree } from "@react-three/fiber";
+import * as THREE from "three";
 import FpsControls from "./fpsControls";
-import { useRelock } from "./shared3d";
-import { Flashlight } from "./HauntedRoom";
 import CorridorDoor from "./CorridorDoor";
-
-const LENGTH = 44;
-const HALF_WIDTH = 2.2;
-const HEIGHT = 4.2;
-const ARCHES = Array.from({ length: 9 }, (_, i) => -i * 5 - 1);
-const BOUNDS = {
-  minX: -HALF_WIDTH + 0.5,
-  maxX: HALF_WIDTH - 0.5,
-  minZ: -LENGTH + 2,
-  maxZ: 2.2,
-};
-
-const DEBRIS: Array<{
-  pos: [number, number, number];
-  size: [number, number, number];
-  rot: number;
-  color: string;
-}> = [
-  {
-    pos: [-1.9, 0.05, -3.5],
-    size: [0.1, 0.12, 1.1],
-    rot: 0.15,
-    color: "#3a2a1a",
-  },
-  {
-    pos: [-1.8, 0.04, -7.2],
-    size: [0.08, 0.1, 0.9],
-    rot: -0.2,
-    color: "#3a2a1a",
-  },
-  {
-    pos: [-2.0, 0.06, -13.4],
-    size: [0.1, 0.14, 1.2],
-    rot: 0.3,
-    color: "#3a2a1a",
-  },
-  {
-    pos: [-1.85, 0.05, -18.0],
-    size: [0.09, 0.1, 0.85],
-    rot: -0.1,
-    color: "#3a2a1a",
-  },
-  {
-    pos: [-1.9, 0.04, -23.5],
-    size: [0.1, 0.12, 1.0],
-    rot: 0.25,
-    color: "#3a2a1a",
-  },
-  {
-    pos: [-2.0, 0.05, -28.3],
-    size: [0.08, 0.11, 0.95],
-    rot: -0.3,
-    color: "#3a2a1a",
-  },
-  {
-    pos: [-1.8, 0.06, -33.8],
-    size: [0.1, 0.13, 1.1],
-    rot: 0.1,
-    color: "#3a2a1a",
-  },
-  {
-    pos: [-1.95, 0.04, -38.5],
-    size: [0.09, 0.1, 0.9],
-    rot: -0.18,
-    color: "#3a2a1a",
-  },
-
-  {
-    pos: [1.9, 0.05, -4.8],
-    size: [0.1, 0.12, 1.0],
-    rot: -0.22,
-    color: "#3a2a1a",
-  },
-  {
-    pos: [1.85, 0.04, -9.3],
-    size: [0.08, 0.1, 0.85],
-    rot: 0.17,
-    color: "#3a2a1a",
-  },
-  {
-    pos: [2.0, 0.05, -14.7],
-    size: [0.1, 0.11, 1.1],
-    rot: -0.28,
-    color: "#3a2a1a",
-  },
-  {
-    pos: [1.9, 0.06, -19.5],
-    size: [0.09, 0.13, 0.9],
-    rot: 0.12,
-    color: "#3a2a1a",
-  },
-
-  {
-    pos: [-1.8, 0.1, -5.5],
-    size: [0.28, 0.22, 0.3],
-    rot: 0.4,
-    color: "#4a4040",
-  },
-  {
-    pos: [-2.0, 0.12, -15.2],
-    size: [0.3, 0.25, 0.28],
-    rot: -0.5,
-    color: "#4a4040",
-  },
-  {
-    pos: [-1.85, 0.1, -24.8],
-    size: [0.25, 0.2, 0.3],
-    rot: 0.6,
-    color: "#4a4040",
-  },
-  {
-    pos: [-1.9, 0.13, -34.2],
-    size: [0.32, 0.28, 0.25],
-    rot: -0.35,
-    color: "#4a4040",
-  },
-
-  {
-    pos: [1.9, 0.11, -8.4],
-    size: [0.3, 0.24, 0.28],
-    rot: 0.45,
-    color: "#4a4040",
-  },
-  {
-    pos: [2.0, 0.1, -20.3],
-    size: [0.28, 0.22, 0.3],
-    rot: -0.6,
-    color: "#4a4040",
-  },
-  {
-    pos: [1.85, 0.12, -29.7],
-    size: [0.25, 0.3, 0.26],
-    rot: 0.3,
-    color: "#4a4040",
-  },
-  {
-    pos: [1.95, 0.1, -37.1],
-    size: [0.3, 0.2, 0.28],
-    rot: -0.2,
-    color: "#4a4040",
-  },
-];
-
-function CorridorDebris() {
-  return (
-    <>
-      {DEBRIS.map((d, i) => (
-        <mesh key={i} position={d.pos} rotation={[0, d.rot, 0]}>
-          <boxGeometry args={d.size} />
-          <meshStandardMaterial color={d.color} roughness={1} />
-        </mesh>
-      ))}
-    </>
-  );
-}
+import {
+  Blocks,
+  Candle,
+  Inscription,
+  useArchitectureMaterials,
+  type Block,
+} from "./final-scene/Architecture";
+import { scenePalette } from "./final-scene/palette";
+import { startCorridorAudio } from "./final-scene/audio";
+import { preloadGuests } from "./final-scene/Guests";
+const LENGTH = 44,
+  HALF_WIDTH = 2.2,
+  HEIGHT = 4.2;
+const BOUNDS = { minX: -1.7, maxX: 1.7, minZ: -42, maxZ: 2.2 };
 const SPAWN = {
   x: 0,
   z: 1.5,
   lookAt: [0, 1.6, -10] as [number, number, number],
 };
 const floor = () => 0;
-
-function Stone({
-  position,
-  size,
-  color = "#2a2230",
-}: {
-  position: [number, number, number];
-  size: [number, number, number];
-  color?: string;
-}) {
-  return (
-    <mesh position={position}>
-      <boxGeometry args={size} />
-      <meshStandardMaterial color={color} roughness={0.95} />
-    </mesh>
-  );
-}
-
 export default function Corridor({
   active,
-  flashlight,
   onReady,
   onThrough,
+  flashlight: _flashlight = false,
 }: {
   active: boolean;
-  flashlight: boolean;
   onReady: () => void;
   onThrough?: () => void;
+  flashlight?: boolean;
 }) {
+  const p = scenePalette();
+  const m = useArchitectureMaterials();
   const camera = useThree((s) => s.camera);
-  const torches = useRef<{ intensity: number }[]>([]);
-  useRelock(active);
-
   useEffect(() => {
-    if ("fov" in camera) {
-      camera.fov = GAME_FOV;
+    if (camera instanceof THREE.PerspectiveCamera) {
+      camera.fov = 70;
       camera.updateProjectionMatrix();
     }
-    onReady();
-  }, [camera, onReady]);
-
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
-    torches.current.forEach((light, i) => {
-      light.intensity =
-        7 + Math.sin(t * 9 + i * 2.3) * 1.8 + Math.sin(t * 23 + i) * 0.8;
-    });
-  });
-
+    preloadGuests();
+  }, [camera]);
+  useEffect(() => {
+    if (active) startCorridorAudio();
+  }, [active]);
+  const blocks = useMemo(() => {
+    const stone: Block[] = [
+      { position: [0, -0.12, -19], scale: [4.4, 0.24, 50] },
+      { position: [0, 4.2, -19], scale: [4.4, 0.2, 50] },
+      { position: [0, 2.1, 3], scale: [4.4, 4.2, 0.3] },
+      ...[-1, 1].map((side) => ({
+        position: [side * 2.35, 2.1, -19] as [number, number, number],
+        scale: [0.3, 4.2, 50] as [number, number, number],
+      })),
+      { position: [-1.65, 2.1, -42.5], scale: [1.3, 4.2, 0.3] },
+      { position: [1.65, 2.1, -42.5], scale: [1.3, 4.2, 0.3] },
+      { position: [0, 3.9, -42.5], scale: [2, 0.6, 0.3] },
+    ];
+    const debris: Block[] = [];
+    for (let i = 0; i < 9; i++) {
+      const z = -i * 5 - 1;
+      for (const side of [-1, 1])
+        stone.push({ position: [side * 2.05, 1.4, z], scale: [0.3, 2.8, 0.4] });
+      debris.push({
+        position: [(i % 2 ? 1 : -1) * 1.9, 0.04, z - 1],
+        scale: [0.25, 0.08, 1.1],
+        rotation: [0, i * 0.24, 0],
+      });
+      stone.push({
+        position: [(i % 2 ? -1 : 1) * 1.97, 0.08, z - 2],
+        scale: [0.2, 0.16, 0.22],
+        rotation: [0, i * 0.4, 0],
+      });
+    }
+    return { stone, debris };
+  }, []);
   return (
     <>
-      <color attach="background" args={["#030205"]} />
-      <fog attach="fog" args={["#030205", 3, 24]} />
-      <hemisphereLight args={["#4a3d6a", "#150a08", 0.55]} />
-      <Flashlight enabled={flashlight} />
-
-      <Stone
-        position={[0, -0.1, -LENGTH / 2 + 3]}
-        size={[HALF_WIDTH * 2, 0.2, LENGTH + 6]}
-        color="#1b141c"
-      />
-      <Stone
-        position={[0, HEIGHT, -LENGTH / 2 + 3]}
-        size={[HALF_WIDTH * 2, 0.2, LENGTH + 6]}
-        color="#120d15"
-      />
-      <Stone
-        position={[0, HEIGHT / 2, 3]}
-        size={[HALF_WIDTH * 2, HEIGHT, 0.3]}
-        color="#1a1018"
-      />
-      {[-1, 1].map((side) => (
-        <Stone
-          key={side}
-          position={[side * (HALF_WIDTH + 0.15), HEIGHT / 2, -LENGTH / 2 + 3]}
-          size={[0.3, HEIGHT, LENGTH + 6]}
+      <color attach="background" args={[p.dark]} />
+      <fog attach="fog" args={[p.dark, 6, 27]} />
+      <hemisphereLight args={[p.stoneLight, p.dark, 0.65]} />
+      <Blocks blocks={blocks.stone} material={m.stone} />
+      <Blocks blocks={blocks.debris} material={m.wood} />
+      <mesh position={[0, 0.008, -20]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[1.3, 44]} />
+        <meshStandardMaterial color={p.wine} roughness={1} />
+      </mesh>
+      {Array.from({ length: 9 }, (_, i) => {
+        const z = -i * 5 - 1;
+        return (
+          <group key={i} position={[0, 0, z]}>
+            <mesh position={[0, 2.75, 0]}>
+              <torusGeometry args={[2.05, 0.17, 6, 24, Math.PI]} />
+              <meshStandardMaterial color={p.stoneLight} roughness={0.9} />
+            </mesh>
+            {i % 2 === 0 && (
+              <Candle
+                position={[(i % 4 === 0 ? -1 : 1) * 1.8, 2, z === -1 ? 0.5 : 0]}
+                index={i}
+              />
+            )}
+          </group>
+        );
+      })}
+      {[
+        "WE CAN SEE YOU.",
+        "YOU WERE NEVER ALONE.",
+        "DID YOU EVER WONDER WHY?",
+        "WHY WAS THIS THE LAST INVITATION?",
+        "THEY ARE WAITING FOR YOU.",
+      ].map((text, i) => (
+        <Inscription
+          key={text}
+          text={text}
+          faded
+          position={[(i % 2 ? -1 : 1) * 2.185, 1.8, -11 - i * 6.5]}
+          rotation={[0, i % 2 ? Math.PI / 2 : -Math.PI / 2, 0]}
+          width={4.4}
         />
       ))}
-      <Stone
-        position={[0, 0.01, -LENGTH / 2 + 2]}
-        size={[1.3, 0.02, LENGTH]}
-        color="#3a0a10"
-      />
-
-      {ARCHES.map((z, i) => (
-        <group key={z} position={[0, 0, z]}>
-          {[-1, 1].map((side) => (
-            <Stone
-              key={side}
-              position={[side * (HALF_WIDTH - 0.15), 1.4, 0]}
-              size={[0.3, 2.8, 0.4]}
-              color="#3a3040"
-            />
-          ))}
-          <mesh position={[0, 2.75, 0]}>
-            <torusGeometry args={[HALF_WIDTH - 0.15, 0.17, 6, 24, Math.PI]} />
-            <meshStandardMaterial color="#3a3040" roughness={0.9} />
-          </mesh>
-          {i % 2 === 0 && (
-            <group
-              position={[(i % 4 === 0 ? -1 : 1) * (HALF_WIDTH - 0.4), 2, 0.5]}
+      {[-9, -19, -30, -39].map((z, i) => (
+        <group
+          key={z}
+          position={[(i % 2 ? 1 : -1) * 2.16, 3.15, z]}
+          rotation={[0, i % 2 ? -Math.PI / 2 : Math.PI / 2, 0]}
+        >
+          {Array.from({ length: 6 }, (_, k) => (
+            <mesh
+              key={k}
+              position={[Math.sin(k * 0.7) * 0.5, Math.cos(k * 0.7) * 0.3, 0]}
+              rotation={[0, 0, k * 0.7]}
             >
-              <mesh>
-                <coneGeometry args={[0.07, 0.24, 8]} />
-                <meshBasicMaterial color="#ff9a3c" toneMapped={false} />
-              </mesh>
-              <pointLight
-                ref={(light) => {
-                  if (light) torches.current[i / 2] = light;
-                }}
-                color="#ff7a2a"
-                intensity={7}
-                distance={8}
+              <planeGeometry args={[0.8, 0.006]} />
+              <meshBasicMaterial
+                color={p.web}
+                transparent
+                opacity={0.5}
+                side={THREE.DoubleSide}
               />
-            </group>
-          )}
+            </mesh>
+          ))}
         </group>
       ))}
-      <pointLight
-        position={[0, 2, -LENGTH + 3]}
-        color="#6a2cff"
-        intensity={20}
-        distance={14}
+      <CorridorDoor
+        active={active}
+        onThrough={onThrough ?? (() => {})}
+        onLoaded={onReady}
       />
-
-      <Stone
-        position={[0, HEIGHT / 2, -LENGTH + 1.5]}
-        size={[HALF_WIDTH * 2 + 0.6, HEIGHT + 0.4, 1.0]}
-        color="#1a1018"
-      />
-
-      <CorridorDebris />
-
-      <CorridorDoor active={active} onThrough={onThrough ?? (() => {})} />
-
       <FpsControls
         active={active}
         bounds={BOUNDS}

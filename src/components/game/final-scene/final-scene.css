@@ -1,0 +1,429 @@
+:root {
+  --background: oklch(0.11 0.008 290);
+  --foreground: oklch(0.93 0.032 85);
+  --primary: oklch(0.78 0.095 80);
+  --primary-foreground: oklch(0.15 0.012 290);
+  --muted: oklch(0.2 0.015 285);
+  --muted-foreground: oklch(0.71 0.032 85);
+  --border: oklch(0.67 0.074 80 / 0.32);
+  --accent: oklch(0.6 0.05 80);
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --popover: var(--background);
+  --popover-foreground: var(--foreground);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --input: var(--border);
+  --ring: var(--primary);
+  --scene-dark: oklch(0.12 0.009 285);
+  --scene-stone: oklch(0.34 0.016 285);
+  --scene-stoneLight: oklch(0.47 0.022 80);
+  --scene-wood: oklch(0.3 0.035 55);
+  --scene-gold: oklch(0.73 0.11 80);
+  --scene-ivory: oklch(0.83 0.04 83);
+  --scene-wine: oklch(0.28 0.074 15);
+  --scene-flame: oklch(0.84 0.13 75);
+  --scene-violet: oklch(0.57 0.065 310);
+  --scene-teal: oklch(0.67 0.087 175);
+  --scene-rose: oklch(0.65 0.12 15);
+  --scene-web: oklch(0.52 0.015 90);
+  --veil: oklch(0.075 0.004 285 / 0.82);
+  --clear: oklch(0.075 0.004 285 / 0);
+  --scene-vignette: radial-gradient(
+    ellipse at center,
+    var(--clear) 30%,
+    oklch(0.07 0.01 285 / 0.7) 100%
+  );
+  --text-shadow: 0 2px 15px oklch(0.07 0 0 / 0.9);
+}
+* {
+  box-sizing: border-box;
+  border-color: var(--border);
+  letter-spacing: 0;
+}
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, sans-serif;
+}
+button {
+  font: inherit;
+}
+button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 5px;
+}
+.scene-screen {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--background);
+}
+.scene-canvas {
+  width: 100%;
+  height: 100%;
+}
+.scene-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--scene-vignette);
+}
+.scene-header {
+  position: absolute;
+  top: 30px;
+  left: 40px;
+  right: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  z-index: 5;
+}
+.scene-brand {
+  font-family: var(--font-display);
+  font-size: 13px;
+  color: var(--primary);
+  text-shadow: var(--text-shadow);
+}
+.scene-header small {
+  display: block;
+  font:
+    9px Arial,
+    sans-serif;
+  color: var(--muted-foreground);
+  margin-top: 7px;
+}
+.scene-tools {
+  display: flex;
+  gap: 12px;
+  pointer-events: auto;
+}
+.scene-button {
+  border: 1px solid var(--border);
+  background: var(--veil);
+  color: var(--primary);
+  padding: 15px 27px;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+  font: 12px var(--font-display);
+  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.scene-button:hover {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.scene-icon {
+  padding: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--veil);
+}
+.scene-gate {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 90px 24px 105px;
+  background: linear-gradient(to bottom, var(--clear) 20%, var(--veil) 100%);
+  text-align: center;
+  z-index: 7;
+}
+.scene-gate .chapter {
+  font:
+    11px Arial,
+    sans-serif;
+  color: var(--primary);
+  margin-bottom: 22px;
+}
+.scene-gate h1 {
+  font: 400 48px/1.2 var(--font-display);
+  margin: 0 0 18px;
+  text-shadow: var(--text-shadow);
+  max-width: 760px;
+}
+.scene-gate .subtitle {
+  font: italic 24px var(--font-serif);
+  margin: 0 0 32px;
+  color: var(--muted-foreground);
+}
+.scene-divider {
+  width: 260px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: var(--primary);
+  margin-bottom: 26px;
+}
+.scene-divider:before,
+.scene-divider:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--border);
+}
+.scene-footer {
+  position: absolute;
+  bottom: 30px;
+  left: 40px;
+  right: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+  font:
+    10px Arial,
+    sans-serif;
+  color: var(--muted-foreground);
+  z-index: 4;
+}
+.scene-footer strong {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--foreground);
+  font: 12px var(--font-display);
+}
+.scene-crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--foreground);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.scene-door-prompt {
+  position: absolute;
+  bottom: 19%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  text-align: center;
+  text-shadow: var(--text-shadow);
+  pointer-events: none;
+}
+.scene-door-prompt p {
+  font: 20px var(--font-display);
+  color: var(--primary);
+}
+.scene-door-prompt span {
+  font:
+    10px Arial,
+    sans-serif;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.scene-key {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  font:
+    12px Arial,
+    sans-serif;
+}
+.scene-toast {
+  position: absolute;
+  top: 24%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  pointer-events: none;
+  animation: message-in 1.2s ease both;
+  text-shadow: var(--text-shadow);
+}
+.scene-toast h2 {
+  font: 400 42px var(--font-display);
+  color: var(--primary);
+  margin: 0 20px 12px;
+}
+.scene-toast p {
+  font: italic 25px var(--font-serif);
+  margin: 0;
+}
+.scene-transition {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--background);
+  z-index: 10;
+  transition: opacity 0.65s ease;
+}
+.scene-ending {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--background);
+  text-align: center;
+  padding: 30px;
+  animation: message-in 2s ease both;
+}
+.scene-ending p {
+  font: 400 31px/1.55 var(--font-serif);
+  max-width: 590px;
+  margin: 0 0 35px;
+}
+.scene-ending h2 {
+  font: 400 17px var(--font-display);
+  color: var(--primary);
+  margin: 0 0 42px;
+}
+.scene-ending .ornament {
+  color: var(--primary);
+  font-size: 24px;
+  margin-bottom: 25px;
+}
+.scene-settings {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: var(--veil);
+  padding: 24px;
+}
+.scene-settings-inner {
+  width: 380px;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  background: var(--background);
+  padding: 32px;
+}
+.scene-settings h2 {
+  font: 22px var(--font-display);
+  margin: 0 0 26px;
+}
+.scene-settings label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 22px 0;
+  font-size: 13px;
+  color: var(--muted-foreground);
+  gap: 20px;
+}
+.scene-settings input {
+  accent-color: var(--primary);
+  width: 150px;
+}
+.scene-settings .actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 26px;
+}
+.scene-touch {
+  display: none;
+  position: absolute;
+  bottom: 90px;
+  left: 25px;
+  z-index: 6;
+  gap: 6px;
+  grid-template-columns: repeat(3, 48px);
+}
+.scene-touch .scene-button {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+}
+.scene-touch .up {
+  grid-column: 2;
+}
+.scene-touch .left {
+  grid-column: 1;
+}
+.scene-touch-action {
+  display: none;
+  position: absolute;
+  bottom: 100px;
+  right: 24px;
+  z-index: 8;
+}
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 640px) {
+  .scene-header {
+    top: 20px;
+    left: 20px;
+    right: 20px;
+  }
+  .scene-brand {
+    font-size: 10px;
+  }
+  .scene-tools {
+    gap: 8px;
+  }
+  .scene-footer {
+    left: 20px;
+    right: 20px;
+    bottom: 22px;
+  }
+  .scene-footer .controls {
+    display: none;
+  }
+  .scene-gate {
+    padding-bottom: 115px;
+  }
+  .scene-gate h1 {
+    font-size: 32px;
+    max-width: 340px;
+  }
+  .scene-gate .subtitle {
+    font-size: 21px;
+  }
+  .scene-ending p {
+    font-size: 26px;
+  }
+  .scene-toast h2 {
+    font-size: 28px;
+  }
+  .scene-toast p {
+    font-size: 21px;
+  }
+  .scene-touch {
+    display: grid;
+  }
+  .scene-touch-action {
+    display: block;
+  }
+  .scene-door-prompt {
+    bottom: 30%;
+  }
+  .scene-door-prompt p {
+    font-size: 17px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
