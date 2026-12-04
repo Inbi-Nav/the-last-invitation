@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { splitCached } from "../../utils/splitMesh";
 import { StormFlashContext } from "./CinematicStorm";
 
-const GHOST_MODEL = "/models/ghost-figures.glb";
+const GHOST_MODEL = `${import.meta.env.BASE_URL}models/ghost-figures.glb`;
 
 const SPOTS: [number, number, number][] = [
   [-19, 0, -10],

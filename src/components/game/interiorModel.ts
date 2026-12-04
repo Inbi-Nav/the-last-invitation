@@ -2,9 +2,9 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 
-const FBX_URL = "/models/mansion-int.fbx";
-const GLB_URL = "/models/mansion-int.glb";
+const FBX_URL =`${import.meta.env.BASE_URL}models/mansion-int.fbx`;
 
+const GLB_URL = `${import.meta.env.BASE_URL}models/mansion-int.glb`;
 let cache: Promise<THREE.Object3D> | null = null;
 
 function normalize(obj: THREE.Object3D, recenter: boolean): THREE.Object3D {

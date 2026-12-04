@@ -44,7 +44,8 @@ export default function App() {
 
   useEffect(() => {
     const id = window.setTimeout(
-      () => useGLTF.preload("/models/mansion-int.glb"),
+      () =>
+        useGLTF.preload(`${import.meta.env.BASE_URL}models/mansion-int.glb`),
       3000,
     );
     return () => window.clearTimeout(id);
