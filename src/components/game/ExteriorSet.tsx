@@ -66,19 +66,33 @@ function Sky() {
     <>
       <mesh scale={[1, 1, 1]} renderOrder={-2}>
         <sphereGeometry args={[185, 32, 20]} />
-        <meshBasicMaterial map={gradient} side={THREE.BackSide} fog={false} toneMapped={false} depthWrite={false}/>
+        <meshBasicMaterial
+          map={gradient}
+          side={THREE.BackSide}
+          fog={false}
+          toneMapped={false}
+          depthWrite={false}
+        />
       </mesh>
 
       <points geometry={stars} renderOrder={-1}>
-        <pointsMaterial color="#ccd4ff" size={1.7} sizeAttenuation={false} transparent opacity={0.72} fog={false} toneMapped={false} depthWrite={false}/>
-
+        <pointsMaterial
+          color="#ccd4ff"
+          size={1.7}
+          sizeAttenuation={false}
+          transparent
+          opacity={0.72}
+          fog={false}
+          toneMapped={false}
+          depthWrite={false}
+        />
       </points>
     </>
   );
 }
 
 function Mansion() {
-  const { scene } = useGLTF("/models/mansion.glb");
+  const { scene } = useGLTF(`${import.meta.env.BASE_URL}models/mansion.glb`);
   const model = useMemo(
     () => prepareAsset(scene.clone(true), { emissive: 0.78, roughness: 0.86 }),
     [scene],
@@ -120,7 +134,7 @@ function Approach() {
 const MOON_POSITION: [number, number, number] = [26, 54, -148];
 
 function Moon() {
-  const { scene } = useGLTF("/architecture/moon.glb");
+  const { scene } = useGLTF(`${import.meta.env.BASE_URL}architecture/moon.glb`);
   const model = useMemo(() => {
     const prepared = prepareAsset(scene.clone(true), {
       emissive: 1.7,
@@ -155,11 +169,26 @@ function Moon() {
         <primitive object={model} />
       </group>
       <sprite scale={[46, 46, 1]}>
-        <spriteMaterial map={halo} transparent opacity={0.4} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} fog={false}/>
+        <spriteMaterial
+          map={halo}
+          transparent
+          opacity={0.4}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+          toneMapped={false}
+          fog={false}
+        />
       </sprite>
       <sprite scale={[19, 19, 1]}>
-        <spriteMaterial map={core} transparent opacity={0.5} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} fog={false}/>
-
+        <spriteMaterial
+          map={core}
+          transparent
+          opacity={0.5}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+          toneMapped={false}
+          fog={false}
+        />
       </sprite>
       <pointLight color="#c9d6ff" intensity={340} distance={110} decay={1.2} />
     </group>
@@ -173,23 +202,60 @@ function ExteriorLights() {
 
       <ambientLight color="#7a6a9c" intensity={0.7} />
 
-      <directionalLight position={[38, 46, -66]} color="#d3dcff" intensity={3.1} castShadow shadow-mapSize={[1024, 1024]}>
-
-        <orthographicCamera attach="shadow-camera" args={[-30, 30, 30, -30, 1, 120]}/>
+      <directionalLight
+        position={[38, 46, -66]}
+        color="#d3dcff"
+        intensity={3.1}
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+      >
+        <orthographicCamera
+          attach="shadow-camera"
+          args={[-30, 30, 30, -30, 1, 120]}
+        />
       </directionalLight>
       {}
 
       <pointLight
-        position={[0, 4.6, FRONT_Z + 2]} color="#ffc282" intensity={150} distance={30} decay={1.6}/>
+        position={[0, 4.6, FRONT_Z + 2]}
+        color="#ffc282"
+        intensity={150}
+        distance={30}
+        decay={1.6}
+      />
 
-      <pointLight position={[0, 3.2, FRONT_Z + 6]} color="#ffd9a0" intensity={60} distance={20} decay={1.7}/>
+      <pointLight
+        position={[0, 3.2, FRONT_Z + 6]}
+        color="#ffd9a0"
+        intensity={60}
+        distance={20}
+        decay={1.7}
+      />
 
       {}
-      <pointLight position={[-7, 2.4, FRONT_Z + 1.4]} color="#ffb877" intensity={70} distance={16} decay={1.7}/>
+      <pointLight
+        position={[-7, 2.4, FRONT_Z + 1.4]}
+        color="#ffb877"
+        intensity={70}
+        distance={16}
+        decay={1.7}
+      />
 
-      <pointLight position={[7, 2.4, FRONT_Z + 1.4]} color="#ffb877" intensity={70} distance={16} decay={1.7}/>
+      <pointLight
+        position={[7, 2.4, FRONT_Z + 1.4]}
+        color="#ffb877"
+        intensity={70}
+        distance={16}
+        decay={1.7}
+      />
 
-      <pointLight position={[0, 8, -18]} color="#9a7bff" intensity={45} distance={30} decay={1.8}/>
+      <pointLight
+        position={[0, 8, -18]}
+        color="#9a7bff"
+        intensity={45}
+        distance={30}
+        decay={1.8}
+      />
     </>
   );
 }
@@ -209,6 +275,6 @@ export default function ExteriorSet() {
   );
 }
 
-useGLTF.preload("/models/mansion.glb");
-useGLTF.preload("/architecture/outside-railing.glb");
-useGLTF.preload("/architecture/moon.glb");
+useGLTF.preload(`${import.meta.env.BASE_URL}models/mansion.glb`);
+useGLTF.preload(`${import.meta.env.BASE_URL}architecture/outside-railing.glb`);
+useGLTF.preload(`${import.meta.env.BASE_URL}architecture/moon.glb`);
