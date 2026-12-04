@@ -1,8 +1,7 @@
-@import url("https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Cinzel:wght@500;700&family=IM+Fell+English:ital@0;1&display=swap");
 :root {
   --background: oklch(0.11 0.008 290);
   --foreground: oklch(0.93 0.032 85);
-  --primary: oklch(0.91 0.03 80); 
+  --primary: oklch(0.91 0.03 80);
   --primary-foreground: oklch(0.15 0.012 290);
   --muted: oklch(0.2 0.015 285);
   --muted-foreground: oklch(0.71 0.032 85);
@@ -48,7 +47,6 @@ body {
   min-height: 100%;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, sans-serif;
 }
 button {
   font: inherit;
@@ -92,9 +90,7 @@ button:focus-visible {
 }
 .scene-header small {
   display: block;
-  font:
-    9px Arial,
-    sans-serif;
+  font: 400 10px var(--font-display);
   color: var(--muted-foreground);
   margin-top: 7px;
 }
@@ -112,12 +108,13 @@ button:focus-visible {
   transition:
     background 0.2s,
     color 0.2s;
-  font: 12px var(--font-display);
+  font: 700 12px var(--font-display);
   border-radius: 2px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
+  letter-spacing: 0.14em;
 }
 .scene-button:hover {
   background: var(--primary);
@@ -143,9 +140,7 @@ button:focus-visible {
   z-index: 7;
 }
 .scene-gate .chapter {
-  font:
-    11px Arial,
-    sans-serif;
+  font: 600 11px var(--font-display);
   color: var(--primary);
   margin-bottom: 22px;
 }
@@ -156,7 +151,7 @@ button:focus-visible {
   max-width: 760px;
 }
 .scene-gate .subtitle {
-  font: italic 24px var(--font-serif);
+  font: italic 24px var(--font-body);
   margin: 0 0 32px;
   color: var(--muted-foreground);
 }
@@ -184,9 +179,7 @@ button:focus-visible {
   justify-content: space-between;
   align-items: flex-end;
   pointer-events: none;
-  font:
-    10px Arial,
-    sans-serif;
+  font: 400 13px var(--font-body);
   color: var(--muted-foreground);
   z-index: 4;
 }
@@ -222,9 +215,7 @@ button:focus-visible {
   color: var(--primary);
 }
 .scene-door-prompt span {
-  font:
-    10px Arial,
-    sans-serif;
+  font: 400 14px var(--font-body);
   display: inline-flex;
   align-items: center;
   gap: 12px;
@@ -235,9 +226,7 @@ button:focus-visible {
   width: 28px;
   height: 28px;
   border: 1px solid var(--border);
-  font:
-    12px Arial,
-    sans-serif;
+  font: 600 12px var(--font-display);
 }
 .scene-toast {
   position: absolute;
@@ -250,12 +239,12 @@ button:focus-visible {
   text-shadow: var(--text-shadow);
 }
 .scene-toast h2 {
-  font: 400 42px var(--font-display);
+  font: 700 42px var(--font-display);
   color: var(--primary);
   margin: 0 20px 12px;
 }
 .scene-toast p {
-  font: italic 25px var(--font-serif);
+  font: italic 25px var(--font-body);
   margin: 0;
 }
 .scene-transition {
@@ -280,7 +269,7 @@ button:focus-visible {
   animation: message-in 2s ease both;
 }
 .scene-ending p {
-  font: 400 31px/1.55 var(--font-serif);
+  font: 400 31px/1.55 var(--font-body);
   max-width: 590px;
   margin: 0 0 35px;
 }
@@ -319,7 +308,7 @@ button:focus-visible {
   justify-content: space-between;
   align-items: center;
   margin: 22px 0;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--muted-foreground);
   gap: 20px;
 }
@@ -431,11 +420,22 @@ button:focus-visible {
 
 .scene-ending {
   background:
-    radial-gradient(ellipse at 50% 38%, oklch(0.25 0.12 10 / 0.85), transparent 65%),
-    radial-gradient(ellipse at center, oklch(0.13 0.02 300), oklch(0.07 0.01 290));
+    radial-gradient(
+      ellipse at 50% 38%,
+      oklch(0.25 0.12 10 / 0.85),
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse at center,
+      oklch(0.13 0.02 300),
+      oklch(0.07 0.01 290)
+    );
   animation: ending-in 2.4s ease both;
 }
-.scene-ending > * { position: relative; animation: rise 1.4s ease both; }
+.scene-ending > * {
+  position: relative;
+  animation: rise 1.4s ease both;
+}
 .scene-ending .scene-frame {
   position: absolute;
   inset: clamp(14px, 3vw, 36px);
@@ -445,10 +445,12 @@ button:focus-visible {
   pointer-events: none;
   animation: ending-in 3s ease 0.4s both;
 }
-.scene-ending .ornament { font-size: 26px; animation-delay: 0.5s; }
+.scene-ending .ornament {
+  font-size: 26px;
+  animation-delay: 0.5s;
+}
 .scene-ending .scene-kicker {
-  font: 500 12px var(--font-display, "Cinzel", serif);
-  font-family: "Cinzel", Georgia, serif;
+  font: 400 12px var(--font-display);
   letter-spacing: 0.4em;
   text-transform: uppercase;
   color: var(--muted-foreground);
@@ -456,36 +458,88 @@ button:focus-visible {
   animation-delay: 0.9s;
 }
 .scene-ending h2.scene-title {
-  font-family: "Grenze Gotisch", Georgia, serif;
+  font-family: var(--font-title);
   font-weight: 700;
   font-size: clamp(2.8rem, 9vw, 6.4rem);
   line-height: 1;
   color: oklch(0.93 0.03 85);
   margin: 0 0 22px;
-  text-shadow: 0 0 30px oklch(0.55 0.22 22 / 0.7), 0 3px 0 oklch(0.32 0.15 22);
-  animation: rise 1.8s ease 1.3s both, glow 5s ease-in-out 3.2s infinite;
+  text-shadow:
+    0 0 30px oklch(0.55 0.22 22 / 0.7),
+    0 3px 0 oklch(0.32 0.15 22);
+  animation:
+    rise 1.8s ease 1.3s both,
+    glow 5s ease-in-out 3.2s infinite;
 }
-.scene-ending .scene-divider { animation-delay: 1.9s; margin-bottom: 26px; }
+.scene-ending .scene-divider {
+  animation-delay: 1.9s;
+  margin-bottom: 26px;
+}
 .scene-ending p {
-  font: italic 400 clamp(1.1rem, 2.4vw, 1.6rem) / 1.6 "IM Fell English", Georgia, serif;
+  font: italic 400 clamp(1.1rem, 2.4vw, 1.6rem) / 1.6 var(--font-body);
   max-width: 34rem;
   color: var(--muted-foreground);
   animation-delay: 2.3s;
 }
 .scene-ending .scene-button {
-  font-family: "Cinzel", Georgia, serif;
   letter-spacing: 0.22em;
   animation: rise 1.4s ease 3s both;
 }
-@keyframes ending-in { from { opacity: 0; } to { opacity: 1; } }
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-@keyframes glow { 50% { text-shadow: 0 0 46px oklch(0.6 0.24 22 / 0.9), 0 3px 0 oklch(0.32 0.15 22); } }
-@media (prefers-reduced-motion: reduce) {
-  .scene-ending, .scene-ending > *, .scene-ending .scene-frame, .scene-ending h2.scene-title { animation: none; }
+@keyframes ending-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
-.scene-toast h2 { font-family: "Grenze Gotisch", Georgia, serif; font-weight: 700; font-size: clamp(2rem, 6vw, 3.4rem); }
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes glow {
+  50% {
+    text-shadow:
+      0 0 46px oklch(0.6 0.24 22 / 0.9),
+      0 3px 0 oklch(0.32 0.15 22);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene-ending,
+  .scene-ending > *,
+  .scene-ending .scene-frame,
+  .scene-ending h2.scene-title {
+    animation: none;
+  }
+}
+.scene-toast h2 {
+  font-size: clamp(1.6rem, 4.8vw, 2.8rem);
+}
 
-.scene-toast h2, .scene-ending h2 { font-family: var(--font-title, "Grenze Gotisch"), Georgia, serif; font-weight: 800; text-shadow: 0 0 26px rgba(200, 30, 50, 0.65), 0 3px 0 #5a0a14; color: #efe4d2; }
-.scene-toast p, .scene-ending p { font-family: var(--font-serif, "IM Fell English"), Georgia, serif; color: #e4d6c0; }
-.scene-button { font-family: var(--font-display, "Cinzel Decorative"), serif; font-weight: 700; letter-spacing: 0.18em; border-color: rgba(190, 30, 48, 0.7); background: linear-gradient(#3a0814, #1a0409); box-shadow: 0 0 16px rgba(190, 30, 48, 0.25); }
-.scene-button:hover { background: linear-gradient(#b01c2c, #6e0f1c); color: #fff3e4; box-shadow: 0 0 22px rgba(220, 40, 60, 0.6); }
+.scene-toast h2,
+.scene-ending h2 {
+  text-shadow:
+    0 0 26px rgba(200, 30, 50, 0.65),
+    0 3px 0 #5a0a14;
+  color: #efe4d2;
+}
+.scene-toast p,
+.scene-ending p {
+  color: #e4d6c0;
+}
+.scene-button {
+  border-color: rgba(190, 30, 48, 0.7);
+  background: linear-gradient(#3a0814, #1a0409);
+  box-shadow: 0 0 16px rgba(190, 30, 48, 0.25);
+}
+.scene-button:hover {
+  background: linear-gradient(#b01c2c, #6e0f1c);
+  color: #fff3e4;
+  box-shadow: 0 0 22px rgba(220, 40, 60, 0.6);
+}

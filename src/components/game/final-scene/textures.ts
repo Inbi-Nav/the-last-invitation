@@ -57,7 +57,9 @@ export function surfaceTexture(kind: "stone" | "wood" | "marble") {
   texture.repeat.set(kind === "stone" ? 3 : 5, kind === "stone" ? 3 : 5);
   return texture;
 }
-const INSCRIPTION_FONT = (size: number) => `800 ${size}px "Grenze Gotisch", Georgia, serif`;
+export const canvasFont = (variable: "--font-title" | "--font-display", size: number) =>
+  `700 ${size}px ${getComputedStyle(document.documentElement).getPropertyValue(variable)}`;
+const INSCRIPTION_FONT = (size: number) => canvasFont("--font-display", size);
 
 export function inscriptionTexture(text: string, faded = false) {
   const canvas = document.createElement("canvas");
@@ -72,8 +74,7 @@ export function inscriptionTexture(text: string, faded = false) {
     ctx.globalCompositeOperation = "source-over";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = INSCRIPTION_FONT(faded ? 84 : 92);
-    // blood-red glow under bone-white letters
+    ctx.font = INSCRIPTION_FONT(faded ? 66 : 72);
     ctx.globalAlpha = faded ? 0.85 : 1;
     ctx.shadowColor = "rgba(200, 24, 44, 0.9)";
     ctx.shadowBlur = 24;
@@ -88,7 +89,6 @@ export function inscriptionTexture(text: string, faded = false) {
     texture.needsUpdate = true;
   };
   draw();
-  // the web font may not be ready on first draw: draw again when it is
   void document.fonts?.load(INSCRIPTION_FONT(60), text).then(draw).catch(() => {});
   return texture;
 }
@@ -145,7 +145,7 @@ export function gothicTitleTexture() {
   ctx.font = "80px Georgia, serif";
   ctx.fillText("✠", cx, 175);
   const text = (t: string, y: number, size: number) => {
-    ctx.font = `800 ${size}px "Grenze Gotisch", Georgia, serif`;
+    ctx.font = canvasFont("--font-title", size);
     const g = ctx.createLinearGradient(0, y - size / 2, 0, y + size / 2);
     g.addColorStop(0, "#ffffff");
     g.addColorStop(0.55, "#e6d9c6");
@@ -159,8 +159,8 @@ export function gothicTitleTexture() {
     ctx.strokeStyle = "#3a0710";
     ctx.strokeText(t, cx, y, W - 420);
   };
-  text("THE LAST", 330, 120);
-  text("INVITATION", 500, 175);
+  text("The Last", 330, 130);
+  text("Invitation", 500, 200);
   ctx.strokeStyle = gold;
   ctx.lineWidth = 5;
   for (const s of [-1, 1]) {

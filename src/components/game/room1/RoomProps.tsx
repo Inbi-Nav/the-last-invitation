@@ -228,8 +228,6 @@ export default function RoomProps() {
       }),
     [sources],
   );
-  const stain = useMemo(() => bloodTexture(28), []);
-  useEffect(() => () => stain.dispose(), [stain]);
 
   const back = -ROOM.d / 2;
   const left = -ROOM.w / 2;
@@ -340,7 +338,6 @@ export default function RoomProps() {
         <Box position={[-0.86, 0.3, 0]} size={[0.09, 0.6, 0.98]} />
         <mesh position={[0.1, 0.466, 0]} rotation={[-Math.PI / 2, 0.07, 0]}>
           <planeGeometry args={[0.75, 0.75]} />
-          <meshStandardMaterial map={stain} transparent depthWrite={false} />
         </mesh>
       </group>
       <group position={[-2.9, 0, 5.2]} rotation={[0, Math.PI, 0.13]}>

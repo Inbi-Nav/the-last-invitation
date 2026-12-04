@@ -10,17 +10,17 @@
   text-align: center;
   background: rgba(18, 8, 17, 0.76);
   border: 1px solid rgba(190, 30, 48, 0.45);
-  font-family: "Grenze Gotisch", cursive;
-  font-size: 1rem;
-  letter-spacing: 0.08em;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  letter-spacing: 0.05em;
   pointer-events: none;
 }
 
 .objective small {
   display: block;
   margin-top: 0.2rem;
-  font-family: "IM Fell English", Georgia, serif;
-  font-size: 0.8rem;
+  font-family: var(--font-body);
+  font-size: 0.85rem;
   color: #cbb691;
   letter-spacing: 0.04em;
 }
@@ -42,7 +42,7 @@
   text-align: center;
   background: rgba(18, 8, 17, 0.82);
   border: 1px solid rgba(190, 30, 48, 0.55);
-  font-family: "IM Fell English", Georgia, serif;
+  font-family: var(--font-body);
   font-size: 0.8rem;
   color: #f2e4c8;
 }
@@ -78,11 +78,12 @@
   right: 0;
   z-index: 8;
   text-align: center;
-  font-family: "Grenze Gotisch", cursive;
-  font-size: clamp(1.6rem, 5vw, 3.6rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 4vw, 2.8rem);
   color: #c3151d;
   text-shadow: 0 0 24px rgba(170, 0, 0, 0.8);
   pointer-events: none;
+  font-weight: 700;
 }
 
 .sudoku {

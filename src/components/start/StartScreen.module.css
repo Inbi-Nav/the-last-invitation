@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Grenze+Gotisch:wght@600;800&display=swap");
-
 .screen {
   --gold: #c2283a;
   --gold-light: #efe4d2;
@@ -9,7 +7,7 @@
   inset: 0;
   overflow: hidden;
   background: #0d0716;
-  font-family: "Cinzel", "Cormorant Garamond", "Times New Roman", serif;
+  font-family: var(--font-display);
   transition:
     opacity 0.9s ease,
     filter 0.9s ease;
@@ -80,8 +78,8 @@
   display: flex;
   flex-direction: column;
   line-height: 1;
-  font-family: "Grenze Gotisch", Georgia, serif;
-  font-weight: 800;
+  font-family: var(--font-title);
+  font-weight: 700;
   color: #efe4d2;
   text-transform: none;
   text-shadow:
@@ -104,9 +102,9 @@
   margin-top: 2.2rem;
   position: relative;
   padding: 0.9rem 4.2rem;
-  font-family: inherit;
+  font-family: var(--font-display);
   font-size: clamp(1.1rem, 1.7vw, 1.6rem);
-  letter-spacing: 0.25em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: #f8ecd6;
   background: radial-gradient(
@@ -122,6 +120,7 @@
     transform 0.25s ease,
     filter 0.25s ease,
     letter-spacing 0.25s ease;
+  font-weight: 700;
 }
 
 .start::before {
@@ -188,9 +187,6 @@
 }
 
 .start {
-  font-family: "Cinzel Decorative", "Cinzel", Georgia, serif !important;
-  font-weight: 700;
-  letter-spacing: 0.2em;
   color: #efe4d2 !important;
   text-shadow:
     0 0 10px rgba(255, 80, 90, 0.6),

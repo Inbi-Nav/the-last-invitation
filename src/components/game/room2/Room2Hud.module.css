@@ -8,7 +8,7 @@
   padding: 0.6rem 0.8rem;
   background: rgba(18, 8, 17, 0.76);
   border: 1px solid rgba(190, 30, 48, 0.45);
-  font-family: "Cinzel", Georgia, serif;
+  font-family: var(--font-display);
   font-size: 0.68rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -35,12 +35,13 @@
   right: 0;
   z-index: 6;
   text-align: center;
-  font-family: "Grenze Gotisch", "Cinzel Decorative", Georgia, serif;
+  font-family: var(--font-display);
   pointer-events: none;
+  font-weight: 700;
 }
 
 .banner {
-  font-size: clamp(2rem, 6vw, 3.6rem);
+  font-size: clamp(1.5rem, 4.8vw, 2.8rem);
   color: #ff7a5c;
   text-shadow: 0 0 18px rgba(190, 20, 30, 0.9);
   animation: arrive 2.2s ease-out both;
@@ -48,8 +49,8 @@
 
 .complete h2 {
   margin: 0;
-  font-weight: 400;
-  font-size: clamp(2.4rem, 7vw, 4.6rem);
+  font-weight: 700;
+  font-size: clamp(1.7rem, 5.5vw, 3.4rem);
   color: #ffe3a0;
   text-shadow: 0 0 24px rgba(255, 190, 90, 0.8);
 }
@@ -57,6 +58,8 @@
 .complete p {
   color: #e8dcff;
   font-style: italic;
+  font-family: var(--font-body);
+  font-weight: 400;
 }
 
 .complete {
@@ -98,9 +101,9 @@
   padding: 0.45rem 1rem;
   background: rgba(18, 8, 17, 0.72);
   border: 1px solid rgba(190, 30, 48, 0.45);
-  font-family: "Grenze Gotisch", cursive;
-  font-size: 1rem;
-  letter-spacing: 0.1em;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
   white-space: nowrap;
   pointer-events: none;
 }
@@ -168,5 +171,12 @@
     animation: none;
     transform: none;
     opacity: 0.9;
+  }
+}
+
+@media (max-width: 600px) {
+  .objective {
+    font-size: 0.64rem;
+    letter-spacing: 0.02em;
   }
 }

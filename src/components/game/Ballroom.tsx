@@ -148,7 +148,7 @@ export default function Ballroom({
                 onExit();
               }}
             >
-              RETURN TO LOBBY <span aria-hidden>→</span>
+              RETURN TO LOBBY
             </SceneButton>
           </div>
         )}

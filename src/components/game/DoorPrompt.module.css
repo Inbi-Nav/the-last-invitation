@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@700;900&family=Grenze+Gotisch:wght@600;800&display=swap");
 .doorPrompt {
   position: absolute;
   top: 6%;
@@ -23,15 +22,14 @@
 }
 
 .doorSymbol {
-  font-family: var(--font-mystery);
+  font-family: var(--font-display);
   font-size: 18px;
   color: #987344;
 }
 
 .doorStatus {
-  font-family:
-    "Grenze Gotisch", var(--font-haunted, "Grenze Gotisch"), Georgia, serif;
-  font-size: clamp(26px, 3.2vw, 38px);
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.6vw, 30px);
   font-weight: 700;
   letter-spacing: 0.03em;
   color: #efe4d2;
@@ -42,8 +40,7 @@
 }
 
 .doorAction {
-  font-family:
-    "Cinzel", var(--font-mystery, "Cinzel Decorative"), Georgia, serif;
+  font-family: var(--font-display);
   font-size: 12px;
   letter-spacing: 0.2em;
   color: #e6cfb8;

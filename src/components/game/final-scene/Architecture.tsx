@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { BALLROOM } from "./rules";
 import { scenePalette } from "./palette";
 import {
+  canvasFont,
   gothicTitleTexture,
   inscriptionTexture,
   surfaceTexture,
@@ -84,7 +85,7 @@ export function GothicTitle({
 }) {
   const [version, setVersion] = useState(0);
   useEffect(() => {
-    void document.fonts?.load('800 80px "Grenze Gotisch"').then(
+    void document.fonts?.load(canvasFont("--font-title", 80)).then(
       () => setVersion(1),
       () => {},
     );

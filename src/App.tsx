@@ -14,7 +14,8 @@ type Screen = "start" | "lobby" | "player" | "inventory" | "game";
 function initialScreen(): Screen {
   if (import.meta.env.DEV) {
     const s = new URLSearchParams(location.search).get("screen");
-    if (s === "lobby" || s === "player" || s === "inventory" || s === "game" ) return s;
+    if (s === "lobby" || s === "player" || s === "inventory" || s === "game")
+      return s;
   }
   return "start";
 }
@@ -22,7 +23,17 @@ function initialScreen(): Screen {
 function Loading() {
   return (
     <div
-      style={{ position: "fixed", inset: 0, background: "#0d0716", display: "grid", placeItems: "center", color: "#c2283a", letterSpacing: "0.25em", fontFamily: "Cinzel, Georgia, serif",}}>
+      style={{
+        position: "fixed",
+        inset: 0,
+        background: "#0d0716",
+        display: "grid",
+        placeItems: "center",
+        color: "#c2283a",
+        letterSpacing: "0.25em",
+        fontFamily: "var(--font-display)",
+      }}
+    >
       Loading…
     </div>
   );
@@ -60,7 +71,7 @@ export default function App() {
             <InventoryScreen onBack={() => setScreen("lobby")} />
           )}
           {screen === "game" && (
-          <GameScreen onExit={() => setScreen("lobby")} />
+            <GameScreen onExit={() => setScreen("lobby")} />
           )}
         </Suspense>
       )}

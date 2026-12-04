@@ -40,11 +40,11 @@
 }
 
 .welcomeMsg p {
-  font-family: var(--font-haunted);
-  font-size: clamp(1.4rem, 3.5vw, 2.4rem);
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 3vw, 2rem);
   font-weight: 400;
   color: #c2283a;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.1em;
   text-align: center;
   text-shadow:
     0 0 24px rgba(190, 30, 48, 0.6),
@@ -83,11 +83,11 @@
 
 .titleCard h2 {
   margin: 0;
-  font-family: var(--font-haunted);
-  font-size: clamp(2rem, 6vw, 4.2rem);
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 5vw, 3.4rem);
+  font-weight: 700;
   color: #c2283a;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.1em;
   text-align: center;
   text-shadow:
     0 0 40px rgba(190, 30, 48, 0.55),
@@ -96,7 +96,7 @@
 }
 
 .titleCard button {
-  font-family: var(--font-mystery);
+  font-family: var(--font-display);
   font-size: 0.78rem;
   letter-spacing: 0.22em;
   text-transform: uppercase;

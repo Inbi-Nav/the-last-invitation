@@ -4,7 +4,7 @@
   overflow: hidden;
   background: #070409;
   color: #f2e4c8;
-  font-family: "Cinzel", "Cormorant Garamond", Georgia, serif;
+  font-family: var(--font-display);
 }
 
 .screen canvas {

@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@400;700&family=Grenze+Gotisch:wght@600;800&family=IM+Fell+English:ital@0;1&display=swap");
-
 :root {
   --gold: #c2283a;
   --gold-light: #efe4d2;
@@ -7,10 +5,6 @@
   --burgundy: #3a0814;
   --burgundy-light: #7a1730;
   --ink: #12060f;
-  --font-title: "Grenze Gotisch", "Pirata One", Georgia, serif;
-  --font-display: "Cinzel Decorative", "Cinzel", Georgia, serif;
-  --font-body: "IM Fell English", "Cormorant Garamond", Georgia, serif;
-  --font-serif: "IM Fell English", Georgia, serif;
   --bone: #efe4d2;
   --blood: #b01c2c;
   --crimson: #6e0f1c;
@@ -292,10 +286,9 @@
 }
 
 .logoSmall {
-  font-family: "Pirata One", var(--font-title);
-  font-size: clamp(1.1rem, 2.4vw, 2.3rem);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-family: var(--font-title);
+  font-size: clamp(1.3rem, 2.8vw, 2.6rem);
+  letter-spacing: 0.02em;
   color: #d4263a;
   text-shadow:
     0 0 14px rgba(230, 30, 50, 0.7),
@@ -303,6 +296,7 @@
   margin-bottom: -0.15em;
   position: relative;
   z-index: 1;
+  font-weight: 700;
 }
 
 .logoBigWrap {
@@ -314,9 +308,8 @@
 .logoBig {
   display: block;
   font-family: var(--font-title);
-  font-weight: 900;
-  text-transform: uppercase;
-  font-size: clamp(2.2rem, 5.6vw, 5.2rem);
+  font-weight: 700;
+  font-size: clamp(2.5rem, 6.2vw, 5.6rem);
   letter-spacing: 0.01em;
   transform: scaleY(1.12);
   transform-origin: top;

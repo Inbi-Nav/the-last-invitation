@@ -1,12 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Grenze+Gotisch:wght@600;800&family=Grenze+Gotisch:wght@600;800&family=Cinzel+Decorative:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap");
-
-:root {
-  --font-haunted: "Grenze Gotisch", "Cinzel Decorative", Georgia, serif;
-  --font-blood: "Grenze Gotisch", cursive;
-  --font-mystery: "Cinzel Decorative", Georgia, serif;
-  --font-whisper: "IM Fell English", Georgia, serif;
-}
-
 .health {
   position: absolute;
   right: 1.4rem;
@@ -17,7 +8,7 @@
   background: rgba(18, 8, 17, 0.76);
   border: 1px solid rgba(190, 30, 48, 0.45);
   border-radius: 2px;
-  font-family: var(--font-mystery);
+  font-family: var(--font-display);
   font-size: 0.68rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -132,7 +123,7 @@
 
 .subtitle {
   bottom: 6.8rem;
-  font-family: var(--font-whisper);
+  font-family: var(--font-body);
   font-style: italic;
   color: #ff9d8f;
   font-size: 1.05rem;
@@ -144,7 +135,7 @@
 
 .notice {
   top: 62%;
-  font-family: var(--font-mystery);
+  font-family: var(--font-display);
   padding: 0.6rem 1rem;
   background: rgba(18, 8, 17, 0.78);
   border: 1px solid rgba(190, 30, 48, 0.55);
@@ -172,10 +163,10 @@
 
 .gameover h2 {
   margin: 0;
-  font-family: var(--font-blood);
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-weight: 700;
   color: #c3151d;
-  font-size: clamp(2.4rem, 8vw, 5rem);
+  font-size: clamp(2rem, 7vw, 4.2rem);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-shadow:
@@ -196,8 +187,7 @@
   border: 1px solid rgba(190, 30, 48, 0.6);
   border-radius: 2px;
   color: #f2e4c8;
-  font: inherit;
-  font-family: var(--font-mystery);
+  font-family: var(--font-display);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
@@ -227,7 +217,7 @@
   transform: translateX(-50%);
   z-index: 5;
   width: min(26rem, 56vw);
-  font-family: var(--font-haunted);
+  font-family: var(--font-display);
   font-size: 0.72rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -263,11 +253,12 @@
   left: 54%;
   z-index: 5;
   color: #efe4d2;
-  font-family: var(--font-blood);
+  font-family: var(--font-display);
   font-size: 1.5rem;
   text-shadow: 0 0 6px #000;
   pointer-events: none;
   animation: floatUp 0.7s ease-out forwards;
+  font-weight: 700;
 }
 
 @keyframes floatUp {
@@ -294,7 +285,7 @@
 .reachHint {
   top: 56%;
   color: #efe4d2;
-  font-family: var(--font-mystery);
+  font-family: var(--font-display);
   font-size: 0.68rem;
   letter-spacing: 0.18em;
   text-shadow: 0 0 6px #000;
@@ -324,19 +315,15 @@
 .victoryTitle {
   margin: 0;
   white-space: normal;
-
-  font-family: var(--font-blood);
-  font-size: clamp(34px, 5.5vw, 66px);
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 5vw, 58px);
+  font-weight: 700;
   line-height: 1.4;
-
   color: #c3151d;
-
   text-shadow:
     0 3px 0 #35070b,
     0 5px 12px #000,
     0 0 30px rgba(170, 0, 0, 0.8);
-
   letter-spacing: 0.04em;
 }
 
