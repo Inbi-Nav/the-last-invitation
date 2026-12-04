@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { MAX_HP, progress } from "../../../game/progress/store";
 import { CLOWN_HP } from "../../../game/room3/sim";
-import { PATROLS } from "../../../game/room3/layout";
 import {
   room3,
   type Room3Focus,
@@ -12,15 +11,10 @@ import screen from "../GameScreen.module.css";
 import shared from "../room1/Room1Hud.module.css";
 import { useRoom3 } from "./Room3";
 import styles from "./Room3Hud.module.css";
-import {
-  BlocksPanel,
-  ChestPanel,
-  RunesPanel,
-  SudokuPanel,
-} from "./Room3Panels";
+import { BlocksPanel, RunesPanel, SudokuPanel } from "./Room3Panels";
+import QuizPanel from "./QuizPanel";
 
 const PROMPTS: Record<Exclude<Room3Focus, null>, string> = {
-  axe: "open the axe box",
   barricade: "break the barricade",
   door: "examine the last door",
   key: "insert the Mysterious Key",
@@ -29,15 +23,7 @@ const PROMPTS: Record<Exclude<Room3Focus, null>, string> = {
 function goal(state: Room3State): [string, string] {
   if (state.status === "locked")
     return ["Open the last door", "Insert the Mysterious Key"];
-  const monsters = [
-    state.clownHp > 0 ? "the Clown" : "",
-    state.ghosts < PATROLS.length
-      ? `ghosts ${state.ghosts}/${PATROLS.length}`
-      : "",
-  ].filter(Boolean);
-  if (!monsters.length)
-    return ["The maze is clear", "Reach the door at the far, northern end"];
-  return ["Find the way north", `Still to destroy: ${monsters.join(" · ")}`];
+  return ["Find the way north", "Reach the door at the far, northern end"];
 }
 
 export default function Room3Hud({
@@ -119,7 +105,7 @@ export default function Room3Hud({
         </div>
       )}
 
-      {panel === "chest" && <ChestPanel />}
+      {panel === "quiz" && <QuizPanel />}
       {panel === "blocks" && <BlocksPanel />}
       {panel === "runes" && <RunesPanel />}
       {panel === "sudoku" && <SudokuPanel />}

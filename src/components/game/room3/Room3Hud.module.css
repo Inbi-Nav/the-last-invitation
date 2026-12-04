@@ -9,8 +9,8 @@
   padding: 0.45rem 1rem;
   text-align: center;
   background: rgba(18, 8, 17, 0.76);
-  border: 1px solid rgba(211, 172, 99, 0.45);
-  font-family: "Creepster", cursive;
+  border: 1px solid rgba(190, 30, 48, 0.45);
+  font-family: "Grenze Gotisch", cursive;
   font-size: 1rem;
   letter-spacing: 0.08em;
   pointer-events: none;
@@ -41,7 +41,7 @@
   padding: 0.45rem 0.6rem;
   text-align: center;
   background: rgba(18, 8, 17, 0.82);
-  border: 1px solid rgba(211, 172, 99, 0.55);
+  border: 1px solid rgba(190, 30, 48, 0.55);
   font-family: "IM Fell English", Georgia, serif;
   font-size: 0.8rem;
   color: #f2e4c8;
@@ -49,7 +49,7 @@
 
 .slot b {
   display: block;
-  color: #ffd98a;
+  color: #efe4d2;
   font-size: 1rem;
 }
 
@@ -78,7 +78,7 @@
   right: 0;
   z-index: 8;
   text-align: center;
-  font-family: "Nosifer", "Creepster", cursive;
+  font-family: "Grenze Gotisch", cursive;
   font-size: clamp(1.6rem, 5vw, 3.6rem);
   color: #c3151d;
   text-shadow: 0 0 24px rgba(170, 0, 0, 0.8);
@@ -110,7 +110,7 @@
 .sudoku button.given:disabled {
   opacity: 1;
   background: #3a2440;
-  color: #ffd98a;
+  color: #efe4d2;
 }
 
 .sudoku button.wrong {
@@ -137,7 +137,7 @@
 
 .minimaze span.latch {
   background: #d9a83c;
-  box-shadow: 0 0 10px #ffd98a;
+  box-shadow: 0 0 10px #efe4d2;
 }
 
 .minimaze span.spark {
@@ -154,7 +154,6 @@
   gap: 3px;
 }
 
-/* Doubled class names outrank the puzzle window's own button rules. */
 .blocks.blocks button {
   min-width: 0;
   padding: 0;
@@ -175,7 +174,7 @@
 }
 
 .blocks button.chosen {
-  border: 3px solid #ffd98a;
+  border: 3px solid #efe4d2;
 }
 
 .exit {

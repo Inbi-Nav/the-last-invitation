@@ -1,4 +1,11 @@
-import {Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
@@ -6,9 +13,27 @@ import { sound } from "../../../audio/SoundEngine";
 import { GAME_FOV } from "../../../game/prepareAsset";
 import { progress } from "../../../game/progress/store";
 import { canUse } from "../../../game/room1/loot";
-import { AXE_SPOT, BARRICADES, BARRICADE_RADIUS, EXIT_DOOR, EXIT_FRONT, ORB_SPOTS, POTION_SPOTS,} from "../../../game/room3/layout";
+import {
+  BARRICADES,
+  BARRICADE_RADIUS,
+  EXIT_DOOR,
+  EXIT_FRONT,
+  ORB_SPOTS,
+  POTION_SPOTS,
+} from "../../../game/room3/layout";
 import { HALF, slide, type Point } from "../../../game/room3/maze";
-import { PLAYER_RADIUS, breakBarricade, ghostsDown, mazeCleared, newSim, respawn, stepSim, takeOrbs, throwOrb, type Sim, type SimEvent,} from "../../../game/room3/sim";
+import {
+  PLAYER_RADIUS,
+  breakBarricade,
+  mazeCleared,
+  newSim,
+  respawn,
+  stepSim,
+  takeOrbs,
+  throwOrb,
+  type Sim,
+  type SimEvent,
+} from "../../../game/room3/sim";
 import { room3 } from "../../../game/room3/store";
 import { Flashlight } from "../HauntedRoom";
 import { useRelock } from "../shared3d";
@@ -22,17 +47,23 @@ import {
   puzzlePiece,
 } from "../../shared/props";
 import AssetBoundary from "../../shared/AssetBoundary";
-import { GHOSTS_MODEL, useGhostPieces } from "../room2/models";
 import FinalDoor from "./FinalDoor";
 import GhostClown from "./GhostClown";
 import { loadGhost } from "./loadGhost";
 import Maze, { MAZE_MODEL } from "./Maze";
 import World from "./World";
+import AxeView from "./AxeView";
 
 export const useRoom3 = () => useSyncExternalStore(room3.subscribe, room3.get);
 
 export function preloadRoom3() {
-  [ MAZE_MODEL, MAZE_PROPS_MODEL, HALL_DOOR_MODEL, OBSTACLES_MODEL, GHOSTS_MODEL, PUZZLE_MODEL,].forEach((url) => useGLTF.preload(url));
+  [
+    MAZE_MODEL,
+    MAZE_PROPS_MODEL,
+    HALL_DOOR_MODEL,
+    OBSTACLES_MODEL,
+    PUZZLE_MODEL,
+  ].forEach((url) => useGLTF.preload(url));
   void loadGhost();
 }
 
@@ -58,7 +89,6 @@ function FirstFrames({ onDrawn }: { onDrawn: () => void }) {
 
 function Prepared({ onDrawn }: { onDrawn: () => void }) {
   useGLTF(MAZE_MODEL);
-  useGhostPieces();
   const props = useGLTF(MAZE_PROPS_MODEL).scene;
   const door = useGLTF(HALL_DOOR_MODEL).scene;
   const obstacles = useGLTF(OBSTACLES_MODEL).scene;
@@ -84,14 +114,15 @@ function playEvent(sim: Sim, event: SimEvent) {
       room3.hurt(event.damage);
       sound.playerHurt();
       if (event.source === "claw") say("gotyou2");
-      if (event.source === "wraith") say("attack4", 1.35, 0.9);
       if (progress.get().hp <= 0) sound.gameOver();
       break;
     case "wake":
       say("see_you", 1);
-      room3.note(
-        "“I can see you…” The Clown is awake. Strike him with soul orbs.",
-      );
+      if (!sim.clownBeaten)
+        room3.note("“I can see you…” Strike him with soul orbs.");
+      break;
+    case "respawn":
+      say("laugh_far", 0.9, 0.7);
       break;
     case "windup":
       say(sim.ghost.state === "aim" ? "attack4" : "attack2", 0.95, 0.9);
@@ -108,17 +139,6 @@ function playEvent(sim: Sim, event: SimEvent) {
     case "defeated":
       say("death", 0.85);
       sound.solved();
-      room3.banner("You defeated the Clown");
-      break;
-    case "scream":
-      sound.ghostAttack();
-      room3.note("A ghost has seen you!");
-      break;
-    case "wraithDown":
-      sound.ghostAttack();
-      room3.note(
-        `A ghost is destroyed (${ghostsDown(sim)}/${sim.wraiths.length}).`,
-      );
       break;
     case "spikes":
       sound.spikes();
@@ -141,22 +161,35 @@ export default function Room3({
   onThrough: () => void;
 }) {
   const camera = useThree((s) => s.camera) as THREE.PerspectiveCamera;
-  const { status, lockSolved, panel, retry, axe, chestOpen } = useRoom3();
+  const {
+    status,
+    lockSolved,
+    panel,
+    retry,
+    quizPassed,
+    axe: axeHeld,
+  } = useRoom3();
   const sim = useMemo(newSim, []);
   const [potions, setPotions] = useState(() => POTION_SPOTS.map(() => true));
   const [broken, setBroken] = useState(() => BARRICADES.map(() => false));
   const previous = useRef<Point>({ ...sim.checkpoint });
   const facing = useRef(new THREE.Vector3());
   const barricade = useRef(0);
+  const swingAt = useRef(0);
   const live = status === "playing" || status === "locked";
   const playing = active && live && !panel;
   useRelock(playing);
 
+  const setDpr = useThree((s) => s.setDpr);
   useEffect(() => {
     camera.fov = GAME_FOV;
     camera.updateProjectionMatrix();
-    return () => room3.reset();
-  }, [camera]);
+    setDpr(Math.min(1.25, window.devicePixelRatio || 1));
+    return () => {
+      setDpr(Math.min(1.75, window.devicePixelRatio || 1));
+      room3.reset();
+    };
+  }, [camera, setDpr]);
 
   useEffect(() => {
     if (status === "gameover") document.exitPointerLock?.();
@@ -172,14 +205,12 @@ export default function Room3({
   }
 
   useEffect(() => {
-    if (!chestOpen || sim.axe) return;
+    if (!quizPassed || sim.axe) return;
     sim.axe = true;
     sim.checkpoint = { x: camera.position.x, z: camera.position.z };
     room3.tally({ ...room3.get(), axe: true });
-    room3.note(
-      "The box snaps open. You have the axe: break through a barricade.",
-    );
-  }, [chestOpen, sim, camera]);
+    room3.note("The axe is yours. Break through a barricade.");
+  }, [quizPassed, sim, camera]);
 
   const collide = (position: THREE.Vector3) => {
     const moved = slide(
@@ -213,8 +244,7 @@ export default function Room3({
     const events = stepSim(sim, player, Math.min(delta, 0.05));
     for (const event of events) playEvent(sim, event);
     if (room3.get().status === "gameover") return;
-    if (events.some((e) => e.type === "wraithDown" || e.type === "defeated"))
-      sim.checkpoint = player;
+    if (events.some((e) => e.type === "defeated")) sim.checkpoint = player;
 
     const close = (p: Point, reach = 0.9) =>
       Math.hypot(p.x - player.x, p.z - player.z) < reach;
@@ -235,9 +265,9 @@ export default function Room3({
     room3.tally({
       ammo: sim.ammo,
       axe: sim.axe,
-      ghosts: ghostsDown(sim),
+      cleared: sim.clownBeaten,
       clownHp: sim.ghost.hp,
-      awake: room3.get().awake || sim.ghost.state !== "dormant",
+      awake: sim.ghost.state !== "dormant" && sim.ghost.state !== "defeated",
     });
 
     camera.getWorldDirection(facing.current);
@@ -251,15 +281,13 @@ export default function Room3({
       near(EXIT_FRONT, 2.4) ||
       near({ x: EXIT_DOOR.x, z: EXIT_DOOR.z + 0.6 }, 2.4);
     room3.look(
-      !sim.axe && near(AXE_SPOT, 1.9)
-        ? "axe"
-        : barricade.current >= 0
-          ? "barricade"
-          : door
-            ? status === "locked"
-              ? "key"
-              : "door"
-            : null,
+      barricade.current >= 0
+        ? "barricade"
+        : door
+          ? status === "locked"
+            ? "key"
+            : "door"
+          : null,
     );
   });
 
@@ -269,24 +297,24 @@ export default function Room3({
       if (e.code !== "KeyE" || e.repeat) return;
       const { focus } = room3.get();
       const player = { x: camera.position.x, z: camera.position.z };
-      if (focus === "axe") room3.openChest();
-      else if (focus === "barricade") {
+      if (focus === "barricade") {
         const index = barricade.current;
         if (breakBarricade(sim, index)) {
+          swingAt.current = performance.now() / 1000;
           sim.checkpoint = player;
           sound.crash();
           setBroken([...sim.broken]);
           room3.note("The barricade splinters. The way is open.");
         } else {
           sound.doorLocked();
-          room3.note("The planks hold fast. There must be an axe somewhere.");
+          room3.note("The planks hold fast. You have no axe yet.");
         }
       } else if (focus === "door") {
         if (mazeCleared(sim)) room3.open();
         else {
           sound.doorLocked();
           room3.note(
-            "The door will not listen while the Clown or any ghost still walks the maze.",
+            "The door stays shut. Something in this maze must fall first.",
           );
         }
       } else if (focus === "key") {
@@ -330,8 +358,9 @@ export default function Room3({
         </Suspense>
       </AssetBoundary>
       <Flashlight enabled={flashlight} />
-      <World sim={sim} axe={axe} broken={broken} potions={potions} />
+      <World sim={sim} broken={broken} potions={potions} />
       <GhostClown sim={sim} />
+      {axeHeld && <AxeView swingAt={swingAt} />}
       <FinalDoor
         status={status}
         lockSolved={lockSolved}

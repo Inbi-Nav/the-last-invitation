@@ -6,14 +6,14 @@ export type Room3Status =
   | "locked" 
   | "inserting" | "opening";
 export const LOCKS = ["blocks", "runes", "sudoku"] as const;
-export type Room3Panel = (typeof LOCKS)[number] | "chest";
+export type Room3Panel = (typeof LOCKS)[number] | "quiz";
 
-export type Room3Focus = "axe" | "barricade" | "door" | "key" | null;
+export type Room3Focus = "barricade" | "door" | "key" | null;
 
 export interface Room3Tally {
   ammo: number;
   axe: boolean;
-  ghosts: number;
+  cleared: boolean;
   clownHp: number;
   awake: boolean;
 }
@@ -23,7 +23,7 @@ export interface Room3State extends Room3Tally {
   lockSolved: boolean;
   panel: Room3Panel | null;
   stage: number;
-  chestOpen: boolean;
+  quizPassed: boolean;
   focus: Room3Focus;
   note: string;
   banner: string;
@@ -32,9 +32,9 @@ export interface Room3State extends Room3Tally {
 }
 
 const initial = (): Room3State => ({
-  status: "loading", lockSolved: false, panel: null, stage: 0, chestOpen: false,
+  status: "loading", lockSolved: false, panel: null, stage: 0, quizPassed: false,
   focus: null, note: "", banner: "",
-  hits: 0, retry: 0, ammo: START_ORBS, axe: false, ghosts: 0, clownHp: CLOWN_HP, awake: false,
+  hits: 0, retry: 0, ammo: START_ORBS, axe: false, cleared: false, clownHp: CLOWN_HP, awake: false,
 });
 
 let state = initial();
@@ -60,7 +60,8 @@ export const room3 = {
     listeners.forEach((l) => l());
   },
   ready() {
-    if (state.status === "loading") set({ status: "playing" });
+    if (state.status === "loading")
+      set({ status: "playing", panel: state.quizPassed ? null : "quiz" });
   },
   hurt(damage: number) {
     if (state.status !== "playing" && state.status !== "locked") return;
@@ -77,20 +78,17 @@ export const room3 = {
     set(tally);
   },
   open() {
-    if (state.status === "playing") set({ panel: LOCKS[state.stage], focus: null });
+    if (state.status === "playing" && state.quizPassed) set({ panel: LOCKS[state.stage], focus: null });
   },
-  openChest() {
-    if (state.status === "playing" && !state.chestOpen) set({ panel: "chest", focus: null });
-  },
-  solveChest() {
-    if (state.panel === "chest") set({ chestOpen: true, panel: null });
+  passQuiz() {
+    if (state.panel === "quiz" && !state.quizPassed) set({ quizPassed: true, panel: null });
   },
   passLock() {
     if (state.status !== "playing" || state.stage >= LOCKS.length - 1) return;
     set({ stage: state.stage + 1, panel: LOCKS[state.stage + 1] });
   },
   close() {
-    set({ panel: null });
+    if (state.panel !== "quiz") set({ panel: null });
   },
   solveLock() {
     if (state.status === "playing") set({ lockSolved: true, stage: LOCKS.length, status: "locked", panel: null });

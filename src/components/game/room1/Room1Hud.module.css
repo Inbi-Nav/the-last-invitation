@@ -1,8 +1,8 @@
-@import url("https://fonts.googleapis.com/css2?family=New+Rocker&family=Nosifer&family=Creepster&family=Cinzel+Decorative:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Grenze+Gotisch:wght@600;800&family=Grenze+Gotisch:wght@600;800&family=Cinzel+Decorative:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap");
 
 :root {
-  --font-haunted: "New Rocker", "Cinzel Decorative", Georgia, serif;
-  --font-blood: "Nosifer", "Creepster", cursive;
+  --font-haunted: "Grenze Gotisch", "Cinzel Decorative", Georgia, serif;
+  --font-blood: "Grenze Gotisch", cursive;
   --font-mystery: "Cinzel Decorative", Georgia, serif;
   --font-whisper: "IM Fell English", Georgia, serif;
 }
@@ -15,7 +15,7 @@
   width: min(15rem, 40vw);
   padding: 0.6rem 0.8rem;
   background: rgba(18, 8, 17, 0.76);
-  border: 1px solid rgba(211, 172, 99, 0.45);
+  border: 1px solid rgba(190, 30, 48, 0.45);
   border-radius: 2px;
   font-family: var(--font-mystery);
   font-size: 0.68rem;
@@ -32,7 +32,7 @@
 }
 
 .row b {
-  color: #ffd98a;
+  color: #efe4d2;
 }
 
 .track {
@@ -147,7 +147,7 @@
   font-family: var(--font-mystery);
   padding: 0.6rem 1rem;
   background: rgba(18, 8, 17, 0.78);
-  border: 1px solid rgba(211, 172, 99, 0.55);
+  border: 1px solid rgba(190, 30, 48, 0.55);
   font-size: 0.72rem;
   letter-spacing: 0.15em;
   text-transform: uppercase;
@@ -193,7 +193,7 @@
 .actions button {
   padding: 0.75rem 1.4rem;
   background: rgba(18, 8, 17, 0.85);
-  border: 1px solid rgba(211, 172, 99, 0.6);
+  border: 1px solid rgba(190, 30, 48, 0.6);
   border-radius: 2px;
   color: #f2e4c8;
   font: inherit;
@@ -205,8 +205,8 @@
 
 .actions button:hover,
 .actions button:focus-visible {
-  border-color: #ffd98a;
-  color: #ffd98a;
+  border-color: #efe4d2;
+  color: #efe4d2;
 }
 
 @keyframes appear {
@@ -262,7 +262,7 @@
   top: 40%;
   left: 54%;
   z-index: 5;
-  color: #ffd98a;
+  color: #efe4d2;
   font-family: var(--font-blood);
   font-size: 1.5rem;
   text-shadow: 0 0 6px #000;
@@ -293,7 +293,7 @@
 
 .reachHint {
   top: 56%;
-  color: #ffd98a;
+  color: #efe4d2;
   font-family: var(--font-mystery);
   font-size: 0.68rem;
   letter-spacing: 0.18em;

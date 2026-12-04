@@ -5,7 +5,8 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
 import { useGLTF } from "@react-three/drei";
 import { sound } from "../../../audio/SoundEngine";
 import { newSim } from "../../../game/room2/sim";
@@ -25,6 +26,40 @@ import Driving from "./Driving";
 import Finale from "./Finale";
 import { GHOSTS_MODEL, useGhostPieces } from "./models";
 import { useRoom2 } from "./Room2Hud";
+
+function VictoryGlow({ status }: { status: string }) {
+  const camera = useThree((s) => s.camera);
+  const light = useRef<THREE.PointLight>(null);
+  const since = useRef<number | null>(null);
+  useFrame(({ clock }) => {
+    const l = light.current;
+    if (!l) return;
+    if (status !== "victory") {
+      since.current = null;
+      l.intensity = Math.max(0, l.intensity - 0.8);
+      return;
+    }
+    since.current ??= clock.elapsedTime;
+    const t = clock.elapsedTime - since.current;
+    const swell =
+      Math.min(1, t / 0.6) * Math.max(0, 1 - Math.max(0, t - 2.4) / 2.2);
+    l.intensity = swell * (55 + Math.sin(t * 9) * 12);
+    l.position.set(
+      camera.position.x,
+      camera.position.y + 2.6,
+      camera.position.z,
+    );
+  });
+  return (
+    <pointLight
+      ref={light}
+      color="#efe4d2"
+      intensity={0}
+      distance={30}
+      decay={1.6}
+    />
+  );
+}
 
 export function preloadRoom2() {
   [
@@ -76,6 +111,7 @@ function Chase({
 
   return (
     <>
+      <VictoryGlow status={status} />
       <Driving
         sim={sim}
         active={active}

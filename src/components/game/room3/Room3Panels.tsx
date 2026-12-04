@@ -1,9 +1,17 @@
 import { useEffect, useState } from "react";
 import { sound } from "../../../audio/SoundEngine";
 import {
-  BLOCKS, BOARD, MINI_MAZE, RUNES, RUNE_COUNT, SUDOKUS,
-  atLatch, blocksSolved, cellsOf, clashes, mazeStep, newSequence, slideBlock, solved,
-  type Direction, type Square,
+  BLOCKS,
+  BOARD,
+  RUNES,
+  RUNE_COUNT,
+  SUDOKUS,
+  blocksSolved,
+  cellsOf,
+  clashes,
+  newSequence,
+  slideBlock,
+  solved,
 } from "../../../game/room3/puzzles";
 import { room3 } from "../../../game/room3/store";
 import PuzzleFrame from "../PuzzleFrame";
@@ -11,67 +19,6 @@ import frame from "../PuzzleFrame.module.css";
 import styles from "./Room3Hud.module.css";
 
 const close = () => room3.close();
-
-const KEYS: Record<string, Direction> = {
-  ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right",
-  KeyW: "up", KeyS: "down", KeyA: "left", KeyD: "right",
-};
-const ARROWS: Array<[Direction, string]> = [["left", "◀"], ["up", "▲"], ["down", "▼"], ["right", "▶"]];
-
-export function ChestPanel() {
-  const [at, setAt] = useState<Square>({ row: 0, col: 0 });
-
-  const move = (direction: Direction) => {
-    const next = mazeStep(at, direction);
-    if (next === at) return;
-    setAt(next);
-    if (atLatch(next)) {
-      sound.solved();
-      room3.solveChest();
-    } else sound.click();
-  };
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const direction = KEYS[e.code];
-      if (!direction) return;
-      e.preventDefault();
-      move(direction);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
-
-  return (
-    <PuzzleFrame
-      title="The Axe Box"
-      clues={["Lead the red spark to the golden latch.", "Use the arrows or W A S D."]}
-      onClose={close}
-    >
-      <div className={styles.minimaze} aria-label={`Spark at row ${at.row + 1}, column ${at.col + 1}`}>
-        {MINI_MAZE.flatMap((line, row) =>
-          [...line].map((tile, col) => (
-            <span
-              key={`${row}-${col}`}
-              className={
-                row === at.row && col === at.col ? styles.spark
-                  : tile === "#" ? styles.stone
-                    : tile === "G" ? styles.latch : ""
-              }
-            />
-          )),
-        )}
-      </div>
-      <div className={frame.row}>
-        {ARROWS.map(([direction, label]) => (
-          <button key={direction} type="button" aria-label={direction} onClick={() => move(direction)}>
-            {label}
-          </button>
-        ))}
-      </div>
-    </PuzzleFrame>
-  );
-}
 
 const place = (row: number, col: number, rows = 1, cols = 1) => ({
   gridRow: `${row + 1} / span ${rows}`,
@@ -97,7 +44,10 @@ export function BlocksPanel() {
   return (
     <PuzzleFrame
       title="Lock 1 of 3 · The Blocks"
-      clues={["Get the red block out through the right side.", "Click a block, then a free square in its line."]}
+      clues={[
+        "Get the red block out through the right side.",
+        "Click a block, then a free square in its line.",
+      ]}
       onClose={close}
     >
       <div className={styles.blocks}>
@@ -117,17 +67,35 @@ export function BlocksPanel() {
             type="button"
             aria-label={`${i === 0 ? "Red block" : `Block ${i}`}, ${b.across ? "slides sideways" : "slides up and down"}`}
             aria-pressed={chosen === i}
-            className={[styles.block, i === 0 ? styles.red : "", chosen === i ? styles.chosen : ""].join(" ")}
-            style={place(b.row, b.col, b.across ? 1 : b.length, b.across ? b.length : 1)}
+            className={[
+              styles.block,
+              i === 0 ? styles.red : "",
+              chosen === i ? styles.chosen : "",
+            ].join(" ")}
+            style={place(
+              b.row,
+              b.col,
+              b.across ? 1 : b.length,
+              b.across ? b.length : 1,
+            )}
             onClick={() => setChosen(i)}
           >
             {b.across ? "↔" : "↕"}
           </button>
         ))}
-        <span className={styles.exit} style={{ gridRow: BLOCKS[0].row + 1, gridColumn: BOARD + 1 }}>➜</span>
+        <span
+          className={styles.exit}
+          style={{ gridRow: BLOCKS[0].row + 1, gridColumn: BOARD + 1 }}
+        >
+          ➜
+        </span>
       </div>
       <p>
-        <button type="button" className={frame.leave} onClick={() => setBlocks([...BLOCKS])}>
+        <button
+          type="button"
+          className={frame.leave}
+          onClick={() => setBlocks([...BLOCKS])}
+        >
           Start again
         </button>
       </p>
@@ -183,17 +151,32 @@ export function RunesPanel() {
       onClose={close}
     >
       <p className={styles.shown} aria-live="assertive">
-        {watching && showing >= 0 ? <span key={showing}>{RUNES[sequence[showing]]}</span> : "·"}
+        {watching && showing >= 0 ? (
+          <span key={showing}>{RUNES[sequence[showing]]}</span>
+        ) : (
+          "·"
+        )}
       </p>
       <div className={frame.row}>
         {RUNES.map((rune, i) => (
-          <button key={rune} type="button" className={styles.rune} disabled={watching} onClick={() => press(i)}>
+          <button
+            key={rune}
+            type="button"
+            className={styles.rune}
+            disabled={watching}
+            onClick={() => press(i)}
+          >
             {rune}
           </button>
         ))}
       </div>
       <p>
-        <button type="button" className={frame.leave} disabled={watching} onClick={() => replay("Watch the runes.")}>
+        <button
+          type="button"
+          className={frame.leave}
+          disabled={watching}
+          onClick={() => replay("Watch the runes.")}
+        >
           Show again
         </button>
       </p>
@@ -202,7 +185,9 @@ export function RunesPanel() {
 }
 
 export function SudokuPanel() {
-  const [puzzle] = useState(() => SUDOKUS[Math.floor(Math.random() * SUDOKUS.length)]);
+  const [puzzle] = useState(
+    () => SUDOKUS[Math.floor(Math.random() * SUDOKUS.length)],
+  );
   const [cells, setCells] = useState(() => [...puzzle.given]);
   const wrong = clashes(cells);
 
@@ -219,7 +204,10 @@ export function SudokuPanel() {
   return (
     <PuzzleFrame
       title="Lock 3 of 3 · The Numbers"
-      clues={["Each row, column and box needs 1, 2, 3 and 4 once.", "Click an empty square to change its number."]}
+      clues={[
+        "Each row, column and box needs 1, 2, 3 and 4 once.",
+        "Click an empty square to change its number.",
+      ]}
       message={wrong.size ? "A number is repeated." : ""}
       onClose={close}
     >
@@ -230,7 +218,10 @@ export function SudokuPanel() {
             type="button"
             disabled={puzzle.given[i] !== 0}
             aria-label={`Row ${Math.floor(i / 4) + 1}, column ${(i % 4) + 1}: ${value || "empty"}`}
-            className={[wrong.has(i) ? styles.wrong : "", puzzle.given[i] ? styles.given : ""].join(" ")}
+            className={[
+              wrong.has(i) ? styles.wrong : "",
+              puzzle.given[i] ? styles.given : "",
+            ].join(" ")}
             onClick={() => turn(i)}
           >
             {value || ""}
@@ -238,7 +229,11 @@ export function SudokuPanel() {
         ))}
       </div>
       <p>
-        <button type="button" className={frame.leave} onClick={() => setCells([...puzzle.given])}>
+        <button
+          type="button"
+          className={frame.leave}
+          onClick={() => setCells([...puzzle.given])}
+        >
           Clear
         </button>
       </p>

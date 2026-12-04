@@ -102,7 +102,7 @@ function GhostMesh({
 }: {
   variant: number;
   height: number;
-  material: THREE.MeshBasicMaterial;
+  material: THREE.MeshBasicMaterial | THREE.MeshStandardMaterial;
 }) {
   const pieces = useGhostPieces();
   const piece = pieces[variant % pieces.length];

@@ -1,9 +1,29 @@
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import {
+  Suspense,
+  memo,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+} from "react";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
-import { CELL, GRID, HALF, MAZE_FLOOR, MAZE_SCALE, centreOf, wall } from "../../../game/room3/maze";
-import { AXE_SPOT, BARRICADES, CLOWN_SPOTS, EXIT_FRONT, START } from "../../../game/room3/layout";
+import {
+  CELL,
+  GRID,
+  HALF,
+  MAZE_FLOOR,
+  MAZE_SCALE,
+  centreOf,
+  wall,
+} from "../../../game/room3/maze";
+import {
+  AXE_SPOT,
+  CLOWN_SPOTS,
+  EXIT_FRONT,
+  START,
+} from "../../../game/room3/layout";
 import { firstMesh } from "../../../utils/splitMesh";
 import AssetBoundary from "../../shared/AssetBoundary";
 
@@ -55,14 +75,22 @@ function PlainMaze() {
     const m = new THREE.Matrix4();
     runs.forEach((run, i) => {
       m.makeScale(run.length * CELL, 3.6, CELL);
-      m.setPosition(-HALF + (run.col + run.length / 2) * CELL, 1.8, centreOf(run.row));
+      m.setPosition(
+        -HALF + (run.col + run.length / 2) * CELL,
+        1.8,
+        centreOf(run.row),
+      );
       mesh.setMatrixAt(i, m);
     });
     mesh.instanceMatrix.needsUpdate = true;
   }, [runs]);
   return (
     <group>
-      <instancedMesh ref={walls} args={[undefined, undefined, runs.length]} frustumCulled={false}>
+      <instancedMesh
+        ref={walls}
+        args={[undefined, undefined, runs.length]}
+        frustumCulled={false}
+      >
         <boxGeometry />
         <meshStandardMaterial color="#473447" roughness={0.9} />
       </instancedMesh>
@@ -74,13 +102,14 @@ function PlainMaze() {
   );
 }
 
-const LAMPS = [START, AXE_SPOT, EXIT_FRONT, ...BARRICADES, ...CLOWN_SPOTS.slice(0, 3)];
+const LAMPS = [START, AXE_SPOT, EXIT_FRONT, ...CLOWN_SPOTS.slice(0, 2)];
 
-export default function Maze() {
+function Maze() {
   const lamps = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     lamps.current?.children.forEach((l, i) => {
-      (l as THREE.PointLight).intensity = 22 + Math.sin(clock.elapsedTime * 8 + i * 2) * 4;
+      (l as THREE.PointLight).intensity =
+        22 + Math.sin(clock.elapsedTime * 8 + i * 2) * 4;
     });
   });
   return (
@@ -88,10 +117,20 @@ export default function Maze() {
       <color attach="background" args={["#07040c"]} />
       <fog attach="fog" args={["#0b0714", 5, 32]} />
       <hemisphereLight args={["#7d6cb4", "#22100e", 1.05]} />
-      <directionalLight position={[-8, 20, 6]} color="#8d9be8" intensity={0.75} />
+      <directionalLight
+        position={[-8, 20, 6]}
+        color="#8d9be8"
+        intensity={0.75}
+      />
       <group ref={lamps}>
         {LAMPS.map((p, i) => (
-          <pointLight key={i} position={[p.x, 3.4, p.z]} color={i === 2 ? "#9a5cff" : "#ff9a4a"} intensity={22} distance={11} />
+          <pointLight
+            key={i}
+            position={[p.x, 3.4, p.z]}
+            color={i === 2 ? "#9a5cff" : "#ff9a4a"}
+            intensity={22}
+            distance={11}
+          />
         ))}
       </group>
       <AssetBoundary label="maze" fallback={<PlainMaze />}>
@@ -102,3 +141,5 @@ export default function Maze() {
     </>
   );
 }
+
+export default memo(Maze);

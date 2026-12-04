@@ -25,11 +25,14 @@ export default function HazardView({ hazard }: { hazard: Hazard }) {
   const marker = useRef<THREE.Mesh>(null);
   const ghost = useMemo(
     () =>
-      new THREE.MeshBasicMaterial({
-        color: new THREE.Color(1.5, 1.25, 2.2),
+      new THREE.MeshStandardMaterial({
+        color: "#c9d0e0",
+        emissive: "#3c4768",
+        emissiveIntensity: 0.45,
+        roughness: 0.85,
+        metalness: 0,
         transparent: true,
         opacity: 0,
-        blending: THREE.AdditiveBlending,
         depthWrite: false,
         side: THREE.DoubleSide,
       }),
@@ -50,16 +53,18 @@ export default function HazardView({ hazard }: { hazard: Hazard }) {
       hazard.y +
       struck * 5 +
       (hazard.kind === "ghost"
-        ? 0.25 + Math.sin(clock.elapsedTime * 3 + hazard.id) * 0.15
+        ? 0.3 + Math.sin(clock.elapsedTime * 1.8 + hazard.id) * 0.12
         : 0);
     if (hazard.kind === "ghost") {
       b.rotation.y = Math.atan2(
         camera.position.x - p.x,
         camera.position.z - p.z,
       );
+      b.rotation.z = Math.sin(clock.elapsedTime * 1.4 + hazard.id) * 0.06;
+      b.rotation.x = Math.sin(clock.elapsedTime * 1.1 + hazard.id * 2) * 0.04;
       ghost.opacity =
         rise *
-        (0.72 + Math.sin(clock.elapsedTime * 7 + hazard.id) * 0.18) *
+        (0.5 + Math.sin(clock.elapsedTime * 2.2 + hazard.id) * 0.08) *
         (1 - struck / 0.7);
     } else if (hazard.kind === "turnstile") {
       b.rotation.y = -hazard.turn;

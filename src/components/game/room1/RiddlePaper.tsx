@@ -5,8 +5,8 @@ import { progress } from "../../../game/progress/store";
 import styles from "./RiddlePaper.module.css";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
-const WORD_DELAY = 0.9; // seconds before the first word is written
-const WORD_STEP = 0.05; // seconds between words
+const WORD_DELAY = 0.9;
+const WORD_STEP = 0.05;
 
 function shuffled<T>(list: T[]) {
   const out = [...list];
@@ -17,7 +17,6 @@ function shuffled<T>(list: T[]) {
   return out;
 }
 
-/** The riddle, written on an unrolling parchment, answered by picking an option. */
 export default function RiddlePaper() {
   const options = useMemo(() => shuffled(RIDDLE_OPTIONS), []);
   const [struck, setStruck] = useState<string[]>([]);
@@ -36,7 +35,6 @@ export default function RiddlePaper() {
     if (solves(option)) {
       setPicked(option);
       sound.solved();
-      // let the paper glow for a moment, then record the answer
       timer.current = window.setTimeout(
         () => progress.mark("riddleSolved"),
         1300,
@@ -60,6 +58,7 @@ export default function RiddlePaper() {
             if (e.target === e.currentTarget) setShaking(false);
           }}
         >
+          <p className={styles.kicker}>A mysterious note</p>
           <p className={styles.text}>
             {words.map((word, i) => (
               <span

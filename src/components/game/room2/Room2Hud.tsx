@@ -66,6 +66,13 @@ export default function Room2Hud({
           {banner}
         </div>
       )}
+      {status === "victory" && (
+        <div className={styles.cinema} aria-hidden>
+          <i className={styles.barTop} />
+          <i className={styles.barBottom} />
+          <i className={styles.wash} />
+        </div>
+      )}
       {status === "loading" && (
         <div className={shared.notice}>The track is waking…</div>
       )}

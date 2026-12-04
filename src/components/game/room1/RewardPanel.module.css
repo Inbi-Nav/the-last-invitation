@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=New+Rocker&family=Cinzel:wght@500;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Cinzel:wght@500;700&display=swap");
 
 .backdrop {
   position: absolute;
@@ -72,11 +72,11 @@
 
 .panel h2 {
   margin: 0;
-  font-family: "New Rocker", "Cinzel Decorative", Georgia, serif;
+  font-family: "Grenze Gotisch", "Cinzel Decorative", Georgia, serif;
   font-weight: 400;
   font-size: clamp(1.9rem, 5vw, 2.8rem);
   letter-spacing: 0.04em;
-  color: #ffd98a;
+  color: #efe4d2;
   text-shadow:
     0 2px 0 #3a0b10,
     0 0 22px rgba(190, 40, 30, 0.6);
@@ -103,7 +103,7 @@
   align-items: center;
   gap: 0.55rem;
   padding: 1rem 0.9rem 1.05rem;
-  border: 1px solid rgba(211, 172, 99, 0.4);
+  border: 1px solid rgba(190, 30, 48, 0.4);
   background: linear-gradient(
     180deg,
     rgba(40, 12, 22, 0.75),
@@ -319,7 +319,7 @@
   padding: 0.5rem 0.7rem;
   background: #0d070f;
   border: 1px solid #9a7440;
-  color: #ffd98a;
+  color: #efe4d2;
   font: inherit;
 }
 

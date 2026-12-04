@@ -7,7 +7,7 @@
   width: min(20rem, 56vw);
   padding: 0.6rem 0.8rem;
   background: rgba(18, 8, 17, 0.76);
-  border: 1px solid rgba(211, 172, 99, 0.45);
+  border: 1px solid rgba(190, 30, 48, 0.45);
   font-family: "Cinzel", Georgia, serif;
   font-size: 0.68rem;
   letter-spacing: 0.14em;
@@ -35,7 +35,7 @@
   right: 0;
   z-index: 6;
   text-align: center;
-  font-family: "New Rocker", "Cinzel Decorative", Georgia, serif;
+  font-family: "Grenze Gotisch", "Cinzel Decorative", Georgia, serif;
   pointer-events: none;
 }
 
@@ -97,10 +97,76 @@
   z-index: 5;
   padding: 0.45rem 1rem;
   background: rgba(18, 8, 17, 0.72);
-  border: 1px solid rgba(211, 172, 99, 0.45);
-  font-family: "Creepster", "Nosifer", cursive;
+  border: 1px solid rgba(190, 30, 48, 0.45);
+  font-family: "Grenze Gotisch", cursive;
   font-size: 1rem;
   letter-spacing: 0.1em;
   white-space: nowrap;
   pointer-events: none;
+}
+
+.cinema {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.barTop,
+.barBottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 11%;
+  background: #050207;
+  animation: bars 4.2s ease-in-out both;
+}
+.barTop {
+  top: 0;
+  --from: -100%;
+}
+.barBottom {
+  bottom: 0;
+  --from: 100%;
+}
+.wash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 220, 140, 0.55),
+    rgba(255, 190, 90, 0.12) 60%,
+    transparent 80%
+  );
+  animation: wash 3.4s ease-out both;
+}
+@keyframes bars {
+  0% {
+    transform: translateY(var(--from));
+  }
+  18%,
+  78% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(var(--from));
+  }
+}
+@keyframes wash {
+  0% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .barTop,
+  .barBottom {
+    animation: none;
+    transform: none;
+    opacity: 0.9;
+  }
 }

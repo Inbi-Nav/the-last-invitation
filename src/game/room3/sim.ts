@@ -1,6 +1,6 @@
 import { HIT_PROTECTION } from "../room1/combat";
-import { CLOWN_SPOTS, ORB_SPOTS, PATROLS, SPIKE_SPOTS, START } from "./layout";
-import { distanceField, lineOfSight, route, slide, wall, cellOf, waypoint, type Point } from "./maze";
+import { CLOWN_SPOTS, ORB_SPOTS, SPIKE_SPOTS, START } from "./layout";
+import { distanceField, lineOfSight, slide, wall, cellOf, waypoint, type Point } from "./maze";
 
 export const PLAYER_RADIUS = 0.26;
 export const ORB_SPEED = 18;
@@ -25,13 +25,10 @@ const THROW_EVERY = 7;
 export const SPIKE_PERIOD = 4;
 export const SPIKE_WARN = 2.2;
 export const SPIKE_UP = 3.1;
-const WRAITH_SPEED = 1.4;
-export const WRAITH_CHASE = 2.7;
-const WRAITH_LUNGE = 4.2;
-export const WRAITH_SIGHT = 9;
-const WRAITH_LOSE = 14;
-const WRAITH_REST = 1.4;
-export const DAMAGE = { claw: 14, crate: 8, wraith: 10, spikes: 10 } as const;
+export const CLOWN_RESPAWN = 24;
+const RESPAWN_WAKE = 3;
+const RESPAWN_MIN_DISTANCE = 11;
+export const DAMAGE = { claw: 14, crate: 8, spikes: 10 } as const;
 export type Source = keyof typeof DAMAGE;
 
 export type GhostState = "dormant" | "hunt" | "windup" | "aim" | "recover" | "stunned" | "defeated";
@@ -43,27 +40,15 @@ export interface Ghost extends Point {
   timer: number;
   guard: number;
   throwIn: number;
-  repath: number;
+  respawn: number;
   field: Int32Array | null;
 }
 export interface Orb extends Point { y: number; vx: number; vy: number; vz: number; life: number; id: number }
 export interface Thrown extends Point { vx: number; vz: number; life: number; id: number }
-export interface Wraith extends Point {
-  path: Point[];
-  index: number;
-  dir: 1 | -1;
-  dead: boolean;
-  angry: boolean;
-  away: boolean;
-  field: Int32Array | null;
-  repath: number;
-  rest: number;
-}
-
 export interface Sim {
   time: number;
   ghost: Ghost;
-  wraiths: Wraith[];
+  clownBeaten: boolean;
   orbs: Orb[];
   thrown: Thrown[];
   ammo: number;
@@ -78,21 +63,16 @@ export interface Sim {
 
 export type SimEvent =
   | { type: "hurt"; source: Source; damage: number }
-  | { type: "wake" | "windup" | "strike" | "throw" | "hit" | "defeated" | "scream" | "wraithDown" | "spikes" | "smash" };
-
-const calm = () => ({ angry: false, away: false, field: null, repath: 0, rest: 0 });
+  | { type: "wake" | "windup" | "strike" | "throw" | "hit" | "defeated" | "respawn" | "spikes" | "smash" };
 
 export function newSim(): Sim {
   return {
     time: 0,
     ghost: {
       ...CLOWN_SPOTS[0], yaw: 0, state: "dormant", hp: CLOWN_HP, timer: WAKE_AFTER,
-      guard: 0, throwIn: 4, repath: 0, field: null,
+      guard: 0, throwIn: 4, repath: 0, respawn: 0, field: null,
     },
-    wraiths: PATROLS.map(([a, b]) => {
-      const path = route(distanceField(b), a);
-      return { ...path[0], path, index: 0, dir: 1, dead: false, ...calm() };
-    }),
+    clownBeaten: false,
     orbs: [],
     thrown: [],
     ammo: START_ORBS,
@@ -106,9 +86,7 @@ export function newSim(): Sim {
   };
 }
 
-export const ghostsDown = (sim: Sim) => sim.wraiths.filter((w) => w.dead).length;
-export const mazeCleared = (sim: Sim) =>
-  sim.ghost.state === "defeated" && sim.wraiths.every((w) => w.dead);
+export const mazeCleared = (sim: Sim) => sim.clownBeaten;
 
 export function throwOrb(
   sim: Sim,
@@ -144,9 +122,8 @@ export function respawn(sim: Sim) {
   if (sim.ghost.state !== "defeated") {
     const away = (p: Point) => Math.hypot(p.x - sim.checkpoint.x, p.z - sim.checkpoint.z);
     const far = CLOWN_SPOTS.reduce((best, p) => (away(p) > away(best) ? p : best));
-    Object.assign(sim.ghost, far, { state: "dormant", timer: RESPAWN_GRACE, field: null, repath: 0, guard: 0 });
+    Object.assign(sim.ghost, far, { state: "dormant", timer: RESPAWN_GRACE, field: null, repath: 0, guard: 0, respawn: 0 });
   }
-  for (const w of sim.wraiths) Object.assign(w, w.path[0], { index: 0, dir: 1 }, calm());
   sim.orbs = [];
   sim.thrown = [];
   sim.ammo = Math.max(sim.ammo, START_ORBS);
@@ -159,9 +136,25 @@ function hurt(sim: Sim, source: Source, events: SimEvent[]) {
   events.push({ type: "hurt", source, damage: DAMAGE[source] });
 }
 
+function reviveClown(sim: Sim, player: Point, events: SimEvent[]) {
+  const away = (p: Point) => Math.hypot(p.x - player.x, p.z - player.z);
+  const spots = CLOWN_SPOTS.filter((p) => away(p) >= RESPAWN_MIN_DISTANCE);
+  const pool = spots.length ? spots : CLOWN_SPOTS;
+  const spot = pool.reduce((best, p) => (away(p) > away(best) ? p : best));
+  Object.assign(sim.ghost, spot, {
+    hp: CLOWN_HP, state: "dormant", timer: RESPAWN_WAKE, guard: 0,
+    throwIn: 4, repath: 0, respawn: 0, field: null,
+  });
+  events.push({ type: "respawn" });
+}
+
 function stepGhost(sim: Sim, player: Point, dt: number, events: SimEvent[]) {
   const g = sim.ghost;
-  if (g.state === "defeated") return;
+  if (g.state === "defeated") {
+    g.respawn -= dt;
+    if (g.respawn <= 0) reviveClown(sim, player, events);
+    return;
+  }
   const distance = Math.hypot(player.x - g.x, player.z - g.z);
   const sees = lineOfSight(g, player);
   g.guard = Math.max(0, g.guard - dt);
@@ -228,70 +221,6 @@ function stepGhost(sim: Sim, player: Point, dt: number, events: SimEvent[]) {
   g.yaw = Math.atan2(dx, dz);
 }
 
-function drift(w: Wraith, to: Point, speed: number, direct: boolean, dt: number) {
-  if (!w.field || w.repath <= 0) {
-    w.field = distanceField(to);
-    w.repath = 0.5;
-  }
-  const target = direct ? to : waypoint(w.field, w);
-  const dx = target.x - w.x, dz = target.z - w.z;
-  const length = Math.hypot(dx, dz);
-  if (length < 0.02) return;
-  const step = Math.min(length, speed * dt);
-  const next = slide(w, { x: w.x + (dx / length) * step, z: w.z + (dz / length) * step }, 0.28);
-  w.x = next.x;
-  w.z = next.z;
-}
-
-function patrol(w: Wraith, dt: number) {
-  let travel = WRAITH_SPEED * dt;
-  while (travel > 0 && w.path.length > 1) {
-    let next = w.index + w.dir;
-    if (next < 0 || next >= w.path.length) {
-      w.dir = w.dir === 1 ? -1 : 1;
-      next = w.index + w.dir;
-    }
-    const p = w.path[next];
-    const d = Math.hypot(p.x - w.x, p.z - w.z);
-    if (d <= travel) {
-      w.x = p.x; w.z = p.z; w.index = next; travel -= d;
-    } else {
-      w.x += ((p.x - w.x) / d) * travel;
-      w.z += ((p.z - w.z) / d) * travel;
-      travel = 0;
-    }
-  }
-}
-
-function stepWraith(sim: Sim, w: Wraith, player: Point, dt: number, events: SimEvent[]) {
-  const distance = Math.hypot(player.x - w.x, player.z - w.z);
-  const sees = distance < WRAITH_LOSE && lineOfSight(w, player);
-  w.repath -= dt;
-  w.rest = Math.max(0, w.rest - dt);
-  if (!w.angry && sees && distance < WRAITH_SIGHT) {
-    Object.assign(w, { angry: true, away: true, field: null });
-    events.push({ type: "scream" });
-  } else if (w.angry && distance >= WRAITH_LOSE) {
-    Object.assign(w, { angry: false, field: null });
-  }
-
-  if (w.rest > 0) return;
-  if (w.angry) {
-    drift(w, player, sees && distance < 2.5 ? WRAITH_LUNGE : WRAITH_CHASE, sees && distance < 2.5, dt);
-  } else if (w.away) {
-    const home = w.path[w.index];
-    drift(w, home, WRAITH_SPEED, false, dt);
-    if (Math.hypot(home.x - w.x, home.z - w.z) < 0.2) w.away = false;
-  } else {
-    patrol(w, dt);
-  }
-
-  if (Math.hypot(w.x - player.x, w.z - player.z) < 0.8 && sim.time >= sim.protectedUntil) {
-    hurt(sim, "wraith", events);
-    w.rest = WRAITH_REST;
-  }
-}
-
 function orbHits(sim: Sim, o: Orb, events: SimEvent[]) {
   if (wall(cellOf(o.x), cellOf(o.z)) || o.y < 0 || o.y > 5) return true;
   const near = (p: Point, r: number) => Math.hypot(p.x - o.x, p.z - o.z) < r && o.y < 2.8;
@@ -300,6 +229,9 @@ function orbHits(sim: Sim, o: Orb, events: SimEvent[]) {
     g.hp--;
     if (g.hp <= 0) {
       g.state = "defeated";
+      g.respawn = CLOWN_RESPAWN;
+      g.field = null;
+      sim.clownBeaten = true;
       sim.thrown = [];
       events.push({ type: "defeated" });
     } else {
@@ -309,12 +241,6 @@ function orbHits(sim: Sim, o: Orb, events: SimEvent[]) {
       }
       events.push({ type: "hit" });
     }
-    return true;
-  }
-  const wraith = sim.wraiths.find((w) => !w.dead && near(w, 0.85));
-  if (wraith) {
-    wraith.dead = true;
-    events.push({ type: "wraithDown" });
     return true;
   }
   const crate = sim.thrown.find((t) => Math.hypot(t.x - o.x, t.z - o.z) < 0.7);
@@ -354,8 +280,6 @@ export function stepSim(sim: Sim, player: Point, dt: number): SimEvent[] {
     }
     return true;
   });
-
-  for (const w of sim.wraiths) if (!w.dead) stepWraith(sim, w, player, dt, events);
 
   SPIKE_SPOTS.forEach((spot, i) => {
     const phase = spikePhase(sim.time, i);

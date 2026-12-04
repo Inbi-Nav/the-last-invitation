@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
-import { ROOM } from "./layout";
+import { ROOM, SKELETONS } from "./layout";
 import Skeleton, { Skull } from "./Skeleton";
 import { bloodTexture, clothTexture, seeded, tornAlpha } from "./textures";
 
@@ -287,17 +287,9 @@ export default function RoomProps() {
         tilt={0.12}
       />
 
-      <Skeleton position={[-4.3, 0, back + 0.35]} rotation={[0, 0.5, 0]} />
-      <Skeleton
-        position={[right - 0.35, 0, -3.1]}
-        rotation={[0, -Math.PI / 2 - 0.2, 0]}
-        headTilt={-0.6}
-      />
-      <Skeleton
-        position={[left + 0.35, 0, 3.6]}
-        rotation={[0, Math.PI / 2 + 0.3, 0]}
-        headTilt={0.8}
-      />
+      {SKELETONS.map((skeleton, i) => (
+        <Skeleton key={i} {...skeleton} />
+      ))}
       <Skull position={[-1.5, 0.1, -3.4]} rotation={[-0.2, 0.7, 0.9]} />
       <Skull position={[-4.9, 0.1, -1.7]} rotation={[0, 1.6, -0.3]} />
       <Skull position={[2.9, 0.1, -3.9]} rotation={[0.1, -0.5, 0.2]} />

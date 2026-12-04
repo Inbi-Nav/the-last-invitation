@@ -8,7 +8,6 @@ import { PUZZLE_MODEL, cutLid, puzzlePiece, standUp } from "../../shared/props";
 import { useProgress } from "../../shared/useProgress";
 
 const WIDTH = 1.05;
-const SPARKS = 90;
 
 function Casket({ lid }: { lid: { current: THREE.Group | null } }) {
   const { scene } = useGLTF(PUZZLE_MODEL);
@@ -104,15 +103,9 @@ export default function TreasureChest({
   const body = useRef<THREE.Group>(null);
   const rewards = useRef<THREE.Group>(null);
   const light = useRef<THREE.PointLight>(null);
-  const sparks = useRef<THREE.Points>(null);
   const appear = useRef(0);
   const lift = useRef(0);
 
-  const seeds = useMemo(
-    () => Array.from({ length: SPARKS }, () => [Math.random(), Math.random(), Math.random()]),
-    [],
-  );
-  const positions = useMemo(() => new Float32Array(SPARKS * 3), []);
 
   useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -133,17 +126,6 @@ export default function TreasureChest({
     if (light.current)
       light.current.intensity = position ? a * (2.4 + Math.sin(t * 3) * 0.5 + lift.current * 3) : 0;
 
-    if (sparks.current) {
-      seeds.forEach(([r, h, s], i) => {
-        const up = (h + t * (0.1 + s * 0.14)) % 1;
-        const angle = r * Math.PI * 2 + t * 0.4;
-        const radius = 0.3 + s * 0.45 * (1 - up * 0.5);
-        positions[i * 3] = Math.cos(angle) * radius;
-        positions[i * 3 + 1] = up * 1.5;
-        positions[i * 3 + 2] = Math.sin(angle) * radius;
-      });
-      sparks.current.geometry.attributes.position.needsUpdate = true;
-    }
   });
 
   return (
@@ -164,19 +146,6 @@ export default function TreasureChest({
             </Suspense>
           </AssetBoundary>
         </group>
-        <points ref={sparks} frustumCulled={false}>
-          <bufferGeometry>
-            <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-          </bufferGeometry>
-          <pointsMaterial
-            size={0.028}
-            color="#ffd27a"
-            transparent
-            opacity={0.85}
-            depthWrite={false}
-            blending={THREE.AdditiveBlending}
-          />
-        </points>
       </group>
     </group>
   );

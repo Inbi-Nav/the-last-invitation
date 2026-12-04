@@ -146,6 +146,7 @@ export default function Driving({
         else if (event.type === "victory") {
           room2.win();
           sound.engine(null);
+          sound.victory();
         }
       }
       if (banner.current && clock.current >= banner.current) {

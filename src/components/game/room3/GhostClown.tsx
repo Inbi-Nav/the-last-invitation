@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { WINDUP, type Sim } from "../../../game/room3/sim";
@@ -9,7 +9,7 @@ import {
   type GhostAsset,
 } from "./loadGhost";
 
-export default function GhostClown({ sim }: { sim: Sim }) {
+function GhostClown({ sim }: { sim: Sim }) {
   const [asset, setAsset] = useState<GhostAsset | null>(null);
   const root = useRef<THREE.Group>(null);
   const body = useRef<THREE.Group>(null);
@@ -34,6 +34,7 @@ export default function GhostClown({ sim }: { sim: Sim }) {
     last.current = g.state;
 
     root.current.position.set(g.x, 0, g.z);
+    if (light.current) light.current.position.set(g.x, 1.5, g.z);
     root.current.rotation.y = g.yaw;
     const stunned = g.state === "stunned";
     const defeated = g.state === "defeated";
@@ -95,40 +96,37 @@ export default function GhostClown({ sim }: { sim: Sim }) {
   });
 
   return (
-    <group ref={root}>
-      <group ref={body} position={[0, -GHOST_HEIGHT - 0.2, 0]}>
-        {asset?.geometry && (
-          <mesh
-            geometry={asset.geometry}
-            material={asset.material}
-            frustumCulled={false}
-            castShadow
-          />
-        )}
-        {asset && !asset.geometry && (
-          <group>
-            <mesh position={[0, 1.1, 0]} material={asset.material}>
-              <capsuleGeometry args={[0.35, 1.2, 6, 14]} />
+    <>
+      <group ref={root}>
+        <group ref={body} position={[0, -GHOST_HEIGHT - 0.2, 0]}>
+          {asset?.geometry && (
+            <mesh
+              geometry={asset.geometry}
+              material={asset.material}
+              frustumCulled={false}
+            />
+          )}
+          {asset && !asset.geometry && (
+            <group>
+              <mesh position={[0, 1.1, 0]} material={asset.material}>
+                <capsuleGeometry args={[0.35, 1.2, 6, 14]} />
+              </mesh>
+              <mesh position={[0, 2.05, 0]} material={asset.material}>
+                <sphereGeometry args={[0.24, 18, 14]} />
+              </mesh>
+            </group>
+          )}
+          {eyeSpots.map((spot) => (
+            <mesh key={spot[0]} position={[...spot]}>
+              <sphereGeometry args={[0.017, 8, 8]} />
+              <meshBasicMaterial color="#ff2418" toneMapped={false} />
             </mesh>
-            <mesh position={[0, 2.05, 0]} material={asset.material}>
-              <sphereGeometry args={[0.24, 18, 14]} />
-            </mesh>
-          </group>
-        )}
-        {eyeSpots.map((spot) => (
-          <mesh key={spot[0]} position={[...spot]}>
-            <sphereGeometry args={[0.017, 8, 8]} />
-            <meshBasicMaterial color="#ff2418" toneMapped={false} />
-          </mesh>
-        ))}
+          ))}
+        </group>
       </group>
-      <pointLight
-        ref={light}
-        position={[0, 1.5, 1]}
-        color="#d9c7b0"
-        distance={5}
-        intensity={0}
-      />
-    </group>
+      <pointLight ref={light} color="#d9c7b0" distance={5} intensity={0} />
+    </>
   );
 }
+
+export default memo(GhostClown);
