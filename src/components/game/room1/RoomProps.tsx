@@ -4,8 +4,7 @@ import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { ROOM, SKELETONS } from "./layout";
 import Skeleton, { Skull } from "./Skeleton";
-import { bloodTexture, clothTexture, seeded, tornAlpha } from "./textures";
-
+import { clothTexture, seeded, tornAlpha } from "./textures";
 type V3 = [number, number, number];
 
 function Box({

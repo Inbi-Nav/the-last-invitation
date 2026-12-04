@@ -40,6 +40,7 @@ export interface Ghost extends Point {
   timer: number;
   guard: number;
   throwIn: number;
+  repath: number;
   respawn: number;
   field: Int32Array | null;
 }
