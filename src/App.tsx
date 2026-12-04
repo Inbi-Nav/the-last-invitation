@@ -22,7 +22,7 @@ function initialScreen(): Screen {
 function Loading() {
   return (
     <div
-      style={{ position: "fixed", inset: 0, background: "#0d0716", display: "grid", placeItems: "center", color: "#d9b26a", letterSpacing: "0.25em", fontFamily: "Cinzel, Georgia, serif",}}>
+      style={{ position: "fixed", inset: 0, background: "#0d0716", display: "grid", placeItems: "center", color: "#c2283a", letterSpacing: "0.25em", fontFamily: "Cinzel, Georgia, serif",}}>
       Loading…
     </div>
   );

@@ -18,7 +18,7 @@
   display: grid;
   place-items: center;
   background: #0b0710;
-  color: #d9b26a;
+  color: #c2283a;
   font-size: 0.85rem;
   letter-spacing: 0.25em;
   text-transform: uppercase;
@@ -42,7 +42,7 @@
   align-items: center;
   gap: 0.55rem;
   background: rgba(18, 8, 17, 0.72);
-  border: 1px solid rgba(211, 172, 99, 0.45);
+  border: 1px solid rgba(190, 30, 48, 0.45);
   border-radius: 2px;
   padding: 0.55rem 0.85rem;
   font-size: 0.68rem;
@@ -56,7 +56,7 @@
 }
 
 .equipment b {
-  color: #ffd98a;
+  color: #efe4d2;
   font-weight: 600;
 }
 
@@ -76,7 +76,7 @@
   align-items: center;
   gap: 0.6rem;
   background: rgba(18, 8, 17, 0.78);
-  border: 1px solid rgba(211, 172, 99, 0.55);
+  border: 1px solid rgba(190, 30, 48, 0.55);
   border-radius: 2px;
   padding: 0.6rem 1rem;
   font-size: 0.72rem;
@@ -90,9 +90,9 @@
   place-items: center;
   min-width: 1.5rem;
   height: 1.5rem;
-  border: 1px solid rgba(211, 172, 99, 0.7);
+  border: 1px solid rgba(190, 30, 48, 0.7);
   border-radius: 2px;
-  color: #ffd98a;
+  color: #efe4d2;
   font-weight: 600;
 }
 
@@ -129,4 +129,3 @@
   transition: opacity 0.4s ease;
   pointer-events: none;
 }
-

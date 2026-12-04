@@ -1,19 +1,25 @@
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cinzel+Decorative:wght@400;700&family=Grenze+Gotisch:wght@600;800&family=IM+Fell+English:ital@0;1&display=swap");
 
 :root {
-  --gold: #d9b26a;
-  --gold-light: #f3d9a0;
-  --gold-deep: #9a742f;
-  --burgundy: #4a0d1c;
+  --gold: #c2283a;
+  --gold-light: #efe4d2;
+  --gold-deep: #6e0f1c;
+  --burgundy: #3a0814;
   --burgundy-light: #7a1730;
   --ink: #12060f;
-  --font-display:
-    "Cinzel", "Cormorant Garamond", "Palatino Linotype", Georgia, serif;
-  --font-body: "Cormorant Garamond", "Palatino Linotype", Georgia, serif;
+  --font-title: "Grenze Gotisch", "Pirata One", Georgia, serif;
+  --font-display: "Cinzel Decorative", "Cinzel", Georgia, serif;
+  --font-body: "IM Fell English", "Cormorant Garamond", Georgia, serif;
+  --font-serif: "IM Fell English", Georgia, serif;
+  --bone: #efe4d2;
+  --blood: #b01c2c;
+  --crimson: #6e0f1c;
+  --glow-red: 0 0 14px rgba(200, 30, 50, 0.65);
 }
 
 .gem {
-  filter: drop-shadow(0 0 5px rgba(200, 80, 255, 0.75));
+  filter: hue-rotate(75deg) saturate(1.4)
+    drop-shadow(0 0 5px rgba(255, 50, 70, 0.75));
 }
 .fill {
   fill: var(--gold);
@@ -32,10 +38,10 @@
     linear-gradient(180deg, rgba(46, 10, 36, 0.93), rgba(22, 6, 22, 0.95));
   box-shadow:
     inset 0 0 0 4px rgba(14, 4, 16, 0.92),
-    inset 0 0 0 5px rgba(217, 178, 106, 0.55),
+    inset 0 0 0 5px rgba(190, 30, 48, 0.55),
     inset 0 0 40px rgba(0, 0, 0, 0.55),
     0 0 26px rgba(0, 0, 0, 0.65),
-    0 0 14px rgba(217, 178, 106, 0.18);
+    0 0 14px rgba(190, 30, 48, 0.18);
 }
 
 .corner {
@@ -46,7 +52,7 @@
   stroke: var(--gold);
   stroke-width: 2;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 4px rgba(217, 178, 106, 0.5));
+  filter: drop-shadow(0 0 4px rgba(190, 30, 48, 0.5));
   pointer-events: none;
 }
 
@@ -73,7 +79,8 @@
   transform: scale(-1, -1);
 }
 
-.gemTop, .gemBottom {
+.gemTop,
+.gemBottom {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
@@ -106,7 +113,7 @@
   );
   box-shadow:
     inset 0 0 0 3px rgba(14, 4, 16, 0.85),
-    inset 0 0 0 4px rgba(217, 178, 106, 0.4),
+    inset 0 0 0 4px rgba(190, 30, 48, 0.4),
     0 0 14px rgba(0, 0, 0, 0.6);
   transition:
     transform 0.2s,
@@ -174,19 +181,28 @@
 .plate {
   position: relative;
   font-family: var(--font-display);
-  font-size: clamp(1rem, 1.9vw, 1.7rem);
-  letter-spacing: 0.22em;
+  font-weight: 700;
+  font-size: clamp(0.95rem, 1.7vw, 1.5rem);
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: #f8ecd6;
+  color: #fff3e4;
+  text-shadow:
+    0 0 10px rgba(255, 90, 100, 0.6),
+    0 2px 0 #3a0814;
   padding: clamp(0.7rem, 1.4vw, 1.1rem) clamp(2rem, 4.5vw, 4.4rem);
   cursor: pointer;
   border: none;
-  background: linear-gradient(
-    145deg,
-    var(--gold-light),
-    var(--gold-deep) 55%,
-    var(--gold)
-  );
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      rgba(255, 70, 80, 0.35),
+      transparent 65%
+    ),
+    linear-gradient(180deg, #7a0f1c, #3a0610 60%, #1a0307);
+  box-shadow:
+    inset 0 0 0 2px #c2283a,
+    inset 0 0 18px rgba(0, 0, 0, 0.7);
+  filter: drop-shadow(0 0 12px rgba(220, 30, 50, 0.55));
   clip-path: polygon(7% 0, 93% 0, 100% 50%, 93% 100%, 7% 100%, 0 50%);
   filter: drop-shadow(0 0 14px rgba(160, 30, 70, 0.55));
   transition:
@@ -212,7 +228,7 @@
   position: absolute;
   inset: 7px;
   clip-path: inherit;
-  border: 1px solid rgba(243, 217, 160, 0.55);
+  border: 1px solid rgba(239, 228, 210, 0.55);
   pointer-events: none;
 }
 
@@ -241,7 +257,8 @@
   cursor: default;
 }
 
-.plateGemTop, .plateGemBottom {
+.plateGemTop,
+.plateGemBottom {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
@@ -262,7 +279,7 @@
   fill: none;
   stroke: var(--gold);
   stroke-width: 1.4;
-  filter: drop-shadow(0 0 5px rgba(217, 178, 106, 0.45));
+  filter: drop-shadow(0 0 5px rgba(190, 30, 48, 0.45));
 }
 
 .logo {
@@ -271,24 +288,82 @@
   align-items: center;
   text-align: center;
   line-height: 1;
-  text-transform: uppercase;
-  font-family: var(--font-display);
-  color: #f4ead8;
-  text-shadow:
-    0 0 16px rgba(255, 220, 170, 0.35),
-    0 2px 4px rgba(0, 0, 0, 0.85);
+  font-family: var(--font-title);
 }
 
 .logoSmall {
-  font-size: clamp(0.8rem, 1.7vw, 1.6rem);
-  letter-spacing: 0.3em;
-  margin-top: 0.25em;
+  font-family: "Pirata One", var(--font-title);
+  font-size: clamp(1.1rem, 2.4vw, 2.3rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #d4263a;
+  text-shadow:
+    0 0 14px rgba(230, 30, 50, 0.7),
+    0 2px 0 #2a0409;
+  margin-bottom: -0.15em;
+  position: relative;
+  z-index: 1;
+}
+
+.logoBigWrap {
+  position: relative;
+  display: inline-block;
+  padding-bottom: clamp(0.8rem, 2vw, 2rem);
 }
 
 .logoBig {
-  font-size: clamp(1.4rem, 3.4vw, 3.2rem);
-  letter-spacing: 0.06em;
-  margin: 0.12em 0 0.25em;
+  display: block;
+  font-family: var(--font-title);
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: clamp(2.2rem, 5.6vw, 5.2rem);
+  letter-spacing: 0.01em;
+  transform: scaleY(1.12);
+  transform-origin: top;
+  background:
+    repeating-linear-gradient(
+      100deg,
+      rgba(0, 0, 0, 0.12) 0 2px,
+      transparent 2px 9px
+    ),
+    linear-gradient(180deg, #ffffff 0%, #e3ddd2 38%, #8f877c 62%, #d6cfc3 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 1.5px #7a0e1a;
+  filter: url(#grunge) drop-shadow(0 0 12px rgba(220, 30, 50, 0.65))
+    drop-shadow(0 4px 4px rgba(0, 0, 0, 0.9));
+}
+
+.drips {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: calc(-0.4 * clamp(1.4rem, 3.4vw, 3.4rem));
+  width: 94%;
+  height: clamp(1.4rem, 3.4vw, 3.4rem);
+  pointer-events: none;
+  fill: #b3121f;
+  filter: drop-shadow(0 0 4px rgba(230, 30, 50, 0.7));
+}
+
+.skullDivider {
+  width: 88%;
+  height: auto;
+  margin-top: 0.1em;
+  fill: none;
+  stroke: #b3121f;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 5px rgba(230, 30, 50, 0.7));
+}
+.skull {
+  fill: #e9ded0;
+  stroke: #3a0710;
+  stroke-width: 1.2;
+}
+.eye {
+  fill: #3a0710;
+  stroke: none;
 }
 
 .logo .divider {

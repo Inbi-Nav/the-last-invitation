@@ -21,9 +21,9 @@
   width: 3.4rem;
   height: 3.4rem;
   background: rgba(18, 8, 17, 0.82);
-  border: 1px solid rgba(211, 172, 99, 0.6);
+  border: 1px solid rgba(190, 30, 48, 0.6);
   border-radius: 4px;
-  color: #ffd98a;
+  color: #efe4d2;
   cursor: pointer;
   pointer-events: auto;
 }
@@ -31,7 +31,7 @@
 .pack:hover,
 .pack:focus-visible,
 .open {
-  border-color: #ffd98a;
+  border-color: #efe4d2;
   box-shadow: 0 0 12px rgba(255, 200, 100, 0.5);
 }
 

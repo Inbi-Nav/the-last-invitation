@@ -1,5 +1,5 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { GAME_FOV } from "../../game/prepareAsset";
 import { sound } from "../../audio/SoundEngine";
@@ -35,6 +35,7 @@ import { loadClown } from "./room1/loadClown";
 import { ROOM1_SAMPLES } from "../../game/room1/lines";
 import { ROOM2_SAMPLES } from "../../game/room2/samples";
 import GameStorm from "./GameStorm";
+import RainField from "./RainField";
 import GhostFigures from "./GhostFigures";
 import InstructionsPanel from "./InstructionsPanel";
 import GameSettingsMenu from "./GameSettingsMenu";
@@ -54,6 +55,20 @@ type Phase =
   | "room3"
   | "corridor"
   | "ballroom";
+
+function DarkAdjust({ dim }: { dim: boolean }) {
+  const gl = useThree((s) => s.gl);
+  useFrame((_, delta) => {
+    const goal = dim ? 0.8 : 1.02;
+    const diff = goal - gl.toneMappingExposure;
+    if (Math.abs(diff) < 0.002) {
+      gl.toneMappingExposure = goal;
+      return;
+    }
+    gl.toneMappingExposure += diff * Math.min(1, delta * 5);
+  });
+  return null;
+}
 
 const devRoom = (): "room2" | "room3" | null => {
   if (!import.meta.env.DEV) return null;
@@ -155,6 +170,10 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
     if (phase === "arrived") useGLTF.preload(HALL_DOOR_MODEL);
   }, [phase]);
 
+  useEffect(() => {
+    setFlashlight(false);
+  }, [phase]);
+
   const roomTimers = useRef<number[]>([]);
   useEffect(
     () => () => roomTimers.current.forEach((id) => window.clearTimeout(id)),
@@ -193,7 +212,12 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
   useEffect(() => {
     if (!inside || menuOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (phase !== "corridor" && phase !== "ballroom" && e.code === "KeyF" && !(e.target instanceof HTMLInputElement))
+      if (
+        phase !== "corridor" &&
+        phase !== "ballroom" &&
+        e.code === "KeyF" &&
+        !(e.target instanceof HTMLInputElement)
+      )
         setFlashlight((v) => !v);
     };
     window.addEventListener("keydown", onKey);
@@ -309,6 +333,16 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
         }}
       >
         <Suspense fallback={null}>
+          <DarkAdjust
+            dim={
+              !flashlight &&
+              (phase === "interior" ||
+                phase === "exploring" ||
+                phase === "room" ||
+                phase === "room2" ||
+                phase === "room3")
+            }
+          />
           {!inside && (
             <>
               <ExteriorSet />
@@ -316,6 +350,7 @@ export default function GameScreen({ onExit }: { onExit: () => void }) {
                 <IntroCinematic onStart={begin} onArrive={arrive} />
               )}
               <GameStorm storm={storm} />
+              <RainField />
               <GhostFigures storm={storm} />
               {phase === "arrived" && <EntranceTransition onWhite={onWhite} />}
             </>

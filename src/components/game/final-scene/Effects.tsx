@@ -49,10 +49,16 @@ export function CelebrationEffects({ celebrating }: { celebrating: boolean }) {
       c.visible = celebrating;
       pieces.forEach((piece, i) => {
         const age = (t * piece.speed + piece.phase * 8) % 9;
+        const side = i % 2 ? -1 : 1;
+        const tl = Math.min(t, 1.3);
+        const w = THREE.MathUtils.smoothstep(t, 1.2, 2.6);
+        const rainX = piece.x + Math.sin(age + i) * 0.6;
+        const rainY = 10 - age;
+        const rainZ = piece.z + Math.sin(age * 0.5 + i) * 0.4;
         obj.position.set(
-          piece.x + Math.sin(age + i) * 0.6,
-          10 - age,
-          -11 + (piece.z + 11) + Math.sin(age * 0.5 + i) * 0.4,
+          (side * 10 - side * (2 + (i % 7) * 0.7) * tl) * (1 - w) + rainX * w,
+          (0.5 + (9 + (i % 5)) * tl - 4 * tl * tl) * (1 - w) + rainY * w,
+          (-2 - (i % 6) * 1.3 * tl) * (1 - w) + rainZ * w,
         );
         obj.rotation.set(age * 2 + i, age * 3, age + i);
         obj.scale.set(0.08, 0.14, 0.015);

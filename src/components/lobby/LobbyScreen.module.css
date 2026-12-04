@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: #0d0716;
+  background: #070208;
   font-family: var(--font-display);
   opacity: 0;
   transition: opacity 0.8s ease;
@@ -15,7 +15,7 @@
 .canvas {
   position: absolute !important;
   inset: 0;
-  filter: saturate(1.22) brightness(1.03);
+  filter: saturate(1.35) brightness(0.82) contrast(1.15) hue-rotate(-14deg);
 }
 
 .grade {
@@ -25,8 +25,8 @@
   mix-blend-mode: soft-light;
   background: radial-gradient(
     ellipse at 50% 45%,
-    rgba(150, 70, 255, 0.4),
-    rgba(70, 20, 130, 0.3) 70%
+    rgba(230, 40, 70, 0.55),
+    rgba(100, 20, 130, 0.4) 70%
   );
 }
 
@@ -34,18 +34,69 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    transparent 55%,
-    rgba(5, 2, 10, 0.5) 100%
-  );
+  background:
+    linear-gradient(180deg, rgba(3, 0, 6, 0.75), transparent 28%),
+    radial-gradient(
+      ellipse at 50% 50%,
+      transparent 38%,
+      rgba(3, 0, 6, 0.85) 100%
+    );
+}
+
+.mist {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: 0;
+  height: 38%;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at 20% 100%,
+      rgba(200, 30, 60, 0.45),
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse at 75% 100%,
+      rgba(150, 30, 120, 0.4),
+      transparent 60%
+    );
+  animation: drift 14s ease-in-out infinite alternate;
+}
+
+.web {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(120px, 16vw, 260px);
+  opacity: 0.35;
+  pointer-events: none;
+  fill: none;
+  stroke: #cdbfb0;
+  stroke-width: 0.6;
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-2%);
+    opacity: 0.8;
+  }
+  to {
+    transform: translateX(2%);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mist {
+    animation: none;
+  }
 }
 
 .logo {
   position: absolute;
   top: clamp(0.6rem, 1.6vw, 1.6rem);
   left: clamp(0.8rem, 1.8vw, 2rem);
-  width: clamp(150px, 22vw, 330px);
+  width: clamp(180px, 30vw, 460px);
 }
 
 .bottomLeft {

@@ -13,9 +13,6 @@ import {
 import { scenePalette } from "./final-scene/palette";
 import { startCorridorAudio } from "./final-scene/audio";
 import { preloadGuests } from "./final-scene/Guests";
-const LENGTH = 44,
-  HALF_WIDTH = 2.2,
-  HEIGHT = 4.2;
 const BOUNDS = { minX: -1.7, maxX: 1.7, minZ: -42, maxZ: 2.2 };
 const SPAWN = {
   x: 0,
@@ -23,6 +20,8 @@ const SPAWN = {
   lookAt: [0, 1.6, -10] as [number, number, number],
 };
 const floor = () => 0;
+const MESSAGE_Z = [-8.5, -13.5, -23.5, -28.5, -38.5];
+
 export default function Corridor({
   active,
   onReady,
@@ -117,9 +116,9 @@ export default function Corridor({
           key={text}
           text={text}
           faded
-          position={[(i % 2 ? -1 : 1) * 2.185, 1.8, -11 - i * 6.5]}
+          position={[(i % 2 ? -1 : 1) * 2.185, 1.8, MESSAGE_Z[i]]}
           rotation={[0, i % 2 ? Math.PI / 2 : -Math.PI / 2, 0]}
-          width={4.4}
+          width={3.8}
         />
       ))}
       {[-9, -19, -30, -39].map((z, i) => (

@@ -8,6 +8,7 @@ import Guests from "./final-scene/Guests";
 import { BallroomDecorations } from "./final-scene/Decorations";
 import { CelebrationEffects } from "./final-scene/Effects";
 import { SceneButton } from "./final-scene/Button";
+import LightGate from "./final-scene/LightGate";
 import {
   ballroomBounds,
   ballroomFloor,
@@ -93,10 +94,23 @@ export default function Ballroom({
   const celebrate = phase !== "waiting";
   return (
     <>
-      <BallroomArchitecture celebrating={celebrate} />
-      <BallroomDecorations />
-      <Guests celebrating={celebrate} onLoaded={loaded} />
-      <CelebrationEffects celebrating={celebrate} />
+      <pointLight
+        position={[0, 7, 3.5]}
+        color="#ffd9a0"
+        intensity={38}
+        distance={16}
+        decay={1.6}
+      />
+      <LightGate on={celebrate} meshes={false}>
+        <BallroomArchitecture celebrating={celebrate} />
+      </LightGate>
+      <LightGate on={celebrate}>
+        <BallroomDecorations />
+        <Guests celebrating={celebrate} onLoaded={loaded} />
+      </LightGate>
+      <LightGate on={celebrate}>
+        <CelebrationEffects celebrating={celebrate} />
+      </LightGate>
       <FpsControls
         active={active && (phase === "waiting" || phase === "celebrating")}
         bounds={ballroomBounds}
@@ -117,12 +131,17 @@ export default function Ballroom({
         />
         {phase === "title" && (
           <div className="scene-ending" style={{ pointerEvents: "auto" }}>
-            <div className="ornament">✦</div>
-            <p>
-              Thanks for accepting our invitation to play in this escape room.
-            </p>
+            <div className="scene-frame" aria-hidden />
+            <div className="ornament" aria-hidden>
+              ✦
+            </div>
+            <small className="scene-kicker">The invitation was accepted</small>
+            <h2 className="scene-title">The Last Invitation</h2>
             <div className="scene-divider">◇</div>
-            <h2>THE LAST INVITATION</h2>
+            <p>
+              Thank you for accepting our invitation to play in this escape
+              room.
+            </p>
             <SceneButton
               onClick={() => {
                 stopFinalAudio();

@@ -84,7 +84,7 @@ export function GothicTitle({
 }) {
   const [version, setVersion] = useState(0);
   useEffect(() => {
-    void document.fonts?.load('700 80px "Cinzel Decorative"').then(
+    void document.fonts?.load('800 80px "Grenze Gotisch"').then(
       () => setVersion(1),
       () => {},
     );
@@ -317,8 +317,11 @@ export function BallroomArchitecture({
     <>
       <color attach="background" args={[p.dark]} />
       <fog attach="fog" args={[p.dark, 30, 65]} />
-      <hemisphereLight args={[p.ivory, p.violet, celebrating ? 1.1 : 0.8]} />
-      <Environment resolution={64}>
+      <hemisphereLight args={[p.ivory, p.violet, celebrating ? 1.1 : 0.1]} />
+      <Environment
+        resolution={64}
+        environmentIntensity={celebrating ? 1 : 0.03}
+      >
         <Lightformer
           intensity={1.5}
           color={p.ivory}

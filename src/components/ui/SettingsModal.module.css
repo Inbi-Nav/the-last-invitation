@@ -34,7 +34,7 @@
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--gold-light);
-  text-shadow: 0 0 14px rgba(217, 178, 106, 0.4);
+  text-shadow: 0 0 14px rgba(190, 30, 48, 0.4);
 }
 
 .divider {
@@ -53,7 +53,7 @@
   text-transform: uppercase;
   color: var(--gold-light);
   cursor: pointer;
-  border: 1px solid rgba(217, 178, 106, 0.6);
+  border: 1px solid rgba(190, 30, 48, 0.6);
   border-radius: 10px;
   background: rgba(70, 14, 40, 0.55);
   transition:
@@ -76,7 +76,6 @@
   background: rgba(110, 20, 30, 0.7);
 }
 
-
 .row {
   display: flex;
   flex-direction: column;
@@ -89,7 +88,7 @@
   font-size: 0.85rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(243, 217, 160, 0.92);
+  color: rgba(239, 228, 210, 0.92);
 }
 
 .label b {
@@ -103,7 +102,7 @@
   height: 8px;
   border-radius: 8px;
   cursor: pointer;
-  border: 1px solid rgba(217, 178, 106, 0.6);
+  border: 1px solid rgba(190, 30, 48, 0.6);
   background: linear-gradient(
     90deg,
     var(--gold) var(--fill),

@@ -110,13 +110,60 @@ export function Divider({ className = "" }: { className?: string }) {
   );
 }
 
-export function TitleLogo({ className = "" }: { className?: string }) {
+function SkullDivider() {
   return (
-    <div className={`${styles.logo} ${className}`}>
-      <Gem size={14} />
+    <svg className={styles.skullDivider} viewBox="0 0 400 40" aria-hidden>
+      <path d="M8 20H160M240 20H392" />
+      <path d="M160 20c14-10 26-10 40 0M240 20c-14-10-26-10-40 0" />
+      <g className={styles.skull}>
+        <path d="M200 6c-9 0-15 6-15 14 0 5 2 8 5 10v5h20v-5c3-2 5-5 5-10 0-8-6-14-15-14z" />
+        <circle cx="194" cy="19" r="3.2" className={styles.eye} />
+        <circle cx="206" cy="19" r="3.2" className={styles.eye} />
+        <path d="M200 23l-2 4h4z" className={styles.eye} />
+      </g>
+    </svg>
+  );
+}
+
+function Drips() {
+  const drips: [number, number, number][] = [
+    [6, 14, 1.6], [13, 30, 2.2], [22, 10, 1.4], [31, 22, 1.8], [40, 38, 2.4], [49, 12, 1.5],
+    [57, 26, 2], [66, 16, 1.6], [74, 34, 2.3], [83, 11, 1.4], [91, 24, 1.9],
+  ];
+  return (
+    <svg className={styles.drips} viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden>
+      {drips.map(([x, len, w]) => (
+        <g key={x}>
+          <rect x={x - w / 2} y="0" width={w} height={len} rx={w / 2} />
+          <circle cx={x} cy={len} r={w * 0.9} />
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+export function TitleLogo({
+  className = "",
+  skulls = "bottom",
+}: {
+  className?: string;
+  skulls?: "bottom" | "both";
+}) {
+  return (
+    <div className={`${styles.logo} ${className}`} role="heading" aria-level={1} aria-label="The Last Invitation">
+      {skulls === "both" && <SkullDivider />}
+      <svg width="0" height="0" aria-hidden style={{ position: "absolute" }}>
+        <filter id="grunge" x="-5%" y="-5%" width="110%" height="115%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" />
+        </filter>
+      </svg>
       <span className={styles.logoSmall}>The Last</span>
-      <span className={styles.logoBig}>Invitation</span>
-      <Divider />
+      <span className={styles.logoBigWrap}>
+        <span className={styles.logoBig}>Invitation</span>
+        <Drips />
+      </span>
+      <SkullDivider />
     </div>
   );
 }

@@ -352,6 +352,27 @@ class SoundEngine {
     this.tone("triangle", 420, 60, 0.35, 0.12);
   }
 
+  private cheerTimers: number[] = [];
+
+  cheer() {
+    if (!this.ready()) return;
+    this.cheerStop();
+    [[620, 0], [880, 150], [1250, 320], [760, 600]].forEach(([f, d]) =>
+      this.cheerTimers.push(window.setTimeout(() => this.burstNoise("bandpass", f, 0.3, 2.4), d)),
+    );
+    for (let i = 0; i < 46; i++)
+      this.cheerTimers.push(
+        window.setTimeout(() => this.burstNoise("highpass", 2200 + Math.random() * 1800, 0.2, 0.05), 500 + Math.random() * 5000),
+      );
+    for (let i = 0; i < 5; i++)
+      this.cheerTimers.push(window.setTimeout(() => this.balloonPop(), 200 + i * 450 + Math.random() * 200));
+  }
+
+  cheerStop() {
+    this.cheerTimers.forEach((id) => window.clearTimeout(id));
+    this.cheerTimers = [];
+  }
+
   balloonInflate() {
     if (!this.ready()) return;
     this.tone("sawtooth", 180, 620, 0.07, 0.65);
@@ -561,6 +582,14 @@ class SoundEngine {
     [392, 494, 587, 784].forEach((f, i) => this.tone("sine", f, f, 0.16, 0.8, i * 0.1));
   }
 
+  /** Short triumphant fanfare for finishing the drive: a rising arpeggio, then a held major chord. */
+  victory() {
+    if (!this.ready()) return;
+    [262, 330, 392, 523].forEach((f, i) => this.tone("triangle", f, f, 0.14, 0.5, i * 0.14));
+    [523, 659, 784, 1047].forEach((f) => this.tone("sine", f, f, 0.1, 2.4, 0.6));
+    this.tone("sine", 131, 131, 0.16, 2.6, 0.6);
+  }
+
   drink() {
     if (!this.ready()) return;
     [0, 0.14, 0.28].forEach((d, i) => this.tone("sine", 220 + i * 60, 420 + i * 80, 0.2, 0.12, d));
@@ -728,12 +757,6 @@ class SoundEngine {
     n.connect(lp).connect(g).connect(this.amb!); n.start();
     this.fadeIn(g, 0.05);
     this.keep(n, lp, g);
-    this.every(0.05, 0.4, () => {
-      const t = c.currentTime, s = this.noiseSrc(), hp = c.createBiquadFilter(), sg = c.createGain();
-      hp.type = "highpass"; hp.frequency.value = 2000 + Math.random() * 3000;
-      this.env(sg, t, 0.04 + Math.random() * 0.08, 0.001, 0.02 + Math.random() * 0.03);
-      s.connect(hp).connect(sg).connect(this.amb!); s.start(t); s.stop(t + 0.08);
-    });
     let tock = false;
     this.every(1, 1, () => {
       const t = c.currentTime, o = c.createOscillator(), og = c.createGain();
@@ -749,12 +772,6 @@ class SoundEngine {
   private startLobby() {
     this.startInterior(false);
     const c = this.ctx!;
-    const rain = this.noiseSrc(true), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), rg = c.createGain();
-    hp.type = "highpass"; hp.frequency.value = 2500;
-    lp.type = "lowpass"; lp.frequency.value = 9000;
-    rain.connect(hp).connect(lp).connect(rg).connect(this.amb!); rain.start();
-    this.fadeIn(rg, 0.05);
-    this.keep(rain, hp, lp, rg);
     this.drone([73.4, 110, 146.8, 174.6], 0.05);
 
     const melody = [220, 261.6, 329.6, 0, 293.7, 261.6, 220, 0, 246.9, 293.7, 349.2, 0, 329.6, 293.7, 261.6, 0];

@@ -1,6 +1,8 @@
+@import url("https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600;800&family=Grenze+Gotisch:wght@600;800&display=swap");
+
 .screen {
-  --gold: #d9b26a;
-  --gold-light: #f3d9a0;
+  --gold: #c2283a;
+  --gold-light: #efe4d2;
   --burgundy: #4a0d1c;
   --burgundy-light: #7a1730;
   position: fixed;
@@ -62,7 +64,7 @@
   fill: none;
   stroke: var(--gold);
   stroke-width: 1.6;
-  filter: drop-shadow(0 0 6px rgba(217, 178, 106, 0.45));
+  filter: drop-shadow(0 0 6px rgba(190, 30, 48, 0.45));
 }
 
 .ornament .fill {
@@ -78,22 +80,24 @@
   display: flex;
   flex-direction: column;
   line-height: 1;
-  font-weight: 400;
-  color: #f4ead8;
-  text-transform: uppercase;
+  font-family: "Grenze Gotisch", Georgia, serif;
+  font-weight: 800;
+  color: #efe4d2;
+  text-transform: none;
   text-shadow:
-    0 0 18px rgba(255, 220, 170, 0.35),
-    0 2px 4px rgba(0, 0, 0, 0.8);
+    0 0 26px rgba(200, 30, 50, 0.6),
+    0 3px 0 #5a0a14,
+    0 6px 14px rgba(0, 0, 0, 0.85);
 }
 
 .small {
-  font-size: clamp(1.6rem, 3.4vw, 3.2rem);
-  letter-spacing: 0.12em;
+  font-size: clamp(1.8rem, 3.8vw, 3.5rem);
+  letter-spacing: 0.04em;
 }
 
 .big {
-  font-size: clamp(2rem, 4.4vw, 4.2rem);
-  letter-spacing: 0.08em;
+  font-size: clamp(2.6rem, 6vw, 5.6rem);
+  letter-spacing: 0.02em;
 }
 
 .start {
@@ -124,7 +128,7 @@
   content: "";
   position: absolute;
   inset: 4px;
-  border: 1px solid rgba(243, 217, 160, 0.6);
+  border: 1px solid rgba(239, 228, 210, 0.6);
   clip-path: inherit;
   pointer-events: none;
 }
@@ -174,4 +178,25 @@
     transform: translate(-50%, 0);
     animation: none;
   }
+}
+.logoStart {
+  width: 100%;
+  margin: 0.3em 0;
+}
+.logoStart > span:nth-of-type(1) {
+  font-size: clamp(1.4rem, 3vw, 2.8rem);
+}
+
+.start {
+  font-family: "Cinzel Decorative", "Cinzel", Georgia, serif !important;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #efe4d2 !important;
+  text-shadow:
+    0 0 10px rgba(255, 80, 90, 0.6),
+    0 2px 0 #2a0409;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 70, 80, 0.3), transparent 65%),
+    linear-gradient(180deg, #7a0f1c, #3a0610 60%, #1a0307) !important;
+  filter: drop-shadow(0 0 12px rgba(220, 30, 50, 0.55));
 }

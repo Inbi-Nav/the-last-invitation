@@ -38,14 +38,21 @@ interface Props {
   onExit: () => void;
 }
 
-export default function LobbyScreen({   onInventory, onPlayer, onStart, onExit, }: Props) {
+export default function LobbyScreen({
+  onInventory,
+  onPlayer,
+  onStart,
+  onExit,
+}: Props) {
   const [settings, setSettings] = useState(false);
   const [ready, setReady] = useState(false);
   useAmbience("lobby");
 
   return (
     <div className={`${styles.screen} ${ready ? styles.ready : ""}`}>
-      <Canvas className={styles.canvas} dpr={[1, 1.5]}
+      <Canvas
+        className={styles.canvas}
+        dpr={[1, 1.5]}
         camera={{
           position: HALL_CAM.pos,
           fov: HALL_CAM.fov,
@@ -57,7 +64,8 @@ export default function LobbyScreen({   onInventory, onPlayer, onStart, onExit, 
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.35,
         }}
-        onCreated={() => setReady(true)}>
+        onCreated={() => setReady(true)}
+      >
         <Suspense fallback={null}>
           <HallBackdrop cam={HALL_CAM}>
             <LobbyCharacter />
@@ -68,6 +76,11 @@ export default function LobbyScreen({   onInventory, onPlayer, onStart, onExit, 
 
       <div className={styles.grade} />
       <div className={styles.vignette} />
+      <div className={styles.mist} />
+      <svg className={styles.web} viewBox="0 0 100 100" aria-hidden>
+        <path d="M0 0L100 0M0 0L90 40M0 0L60 80M0 0L30 100M0 0L0 100" />
+        <path d="M15 0Q14 14 0 15M30 0Q26 26 0 30M48 0Q40 40 0 48M70 0Q56 56 0 70" />
+      </svg>
 
       <TitleLogo className={styles.logo} />
 

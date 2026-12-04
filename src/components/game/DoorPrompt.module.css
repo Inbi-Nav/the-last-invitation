@@ -1,7 +1,7 @@
-@import url("https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=UnifrakturCook:wght@700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cinzel+Decorative:wght@700;900&family=Grenze+Gotisch:wght@600;800&display=swap");
 .doorPrompt {
   position: absolute;
-  top: 12%;
+  top: 6%;
   left: 50%;
   transform: translate(-50%, -50%);
   display: flex;
@@ -29,18 +29,24 @@
 }
 
 .doorStatus {
-  font-family: var(--font-haunted);
-  font-size: clamp(28px, 3.5vw, 42px);
-  font-weight: 400;
-  color: #b99a73;
+  font-family:
+    "Grenze Gotisch", var(--font-haunted, "Grenze Gotisch"), Georgia, serif;
+  font-size: clamp(26px, 3.2vw, 38px);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #efe4d2;
+  text-shadow:
+    0 2px 0 #3a0b10,
+    0 0 14px rgba(190, 40, 30, 0.45);
   text-align: center;
 }
 
 .doorAction {
-  font-family: var(--font-mystery);
-  font-size: 11px;
-  letter-spacing: 0.16em;
-  color: #d5b8a3;
+  font-family:
+    "Cinzel", var(--font-mystery, "Cinzel Decorative"), Georgia, serif;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  color: #e6cfb8;
   text-align: center;
 }
 

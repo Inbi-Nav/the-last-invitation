@@ -1,14 +1,34 @@
 import { Suspense, useEffect, useState } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import {CHARACTERS, STAT_LABELS, STAT_ORDER, type StatKey,} from "../../data/characters";
+import {
+  CHARACTERS,
+  STAT_LABELS,
+  STAT_ORDER,
+  type StatKey,
+} from "../../data/characters";
 import { useAmbience } from "../../audio/useSound";
 import { usePlayer } from "../../state/PlayerContext";
 import HallBackdrop from "../scene/HallBackdrop";
 import CharacterModel, { preloadCharacters } from "../scene/CharacterModel";
 import { HALL_CAM, placeOnScreen } from "../scene/placement";
-import { Divider, Gem, GothicPanel, IconButton, PlateButton,} from "../ui/Gothic";
-import { IconBack, IconBolt, IconBrain, IconCheck, IconChevronLeft, IconChevronRight, IconEye, IconPuzzle, IconShield,} from "../ui/icons";
+import {
+  Divider,
+  Gem,
+  GothicPanel,
+  IconButton,
+  PlateButton,
+} from "../ui/Gothic";
+import {
+  IconBack,
+  IconBolt,
+  IconBrain,
+  IconChevronLeft,
+  IconChevronRight,
+  IconEye,
+  IconPuzzle,
+  IconShield,
+} from "../ui/icons";
 import CharacterPortrait from "./CharacterPortrait";
 import styles from "./PlayerScreen.module.css";
 
@@ -72,7 +92,9 @@ export default function PlayerScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <div className={`${styles.screen} ${ready ? styles.ready : ""}`}>
-      <Canvas className={styles.canvas} dpr={[1, 1.5]}
+      <Canvas
+        className={styles.canvas}
+        dpr={[1, 1.5]}
         camera={{
           position: HALL_CAM.pos,
           fov: HALL_CAM.fov,
@@ -83,7 +105,9 @@ export default function PlayerScreen({ onBack }: { onBack: () => void }) {
           antialias: true,
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.35,
-        }} onCreated={() => setReady(true)}>
+        }}
+        onCreated={() => setReady(true)}
+      >
         <Suspense fallback={null}>
           <HallBackdrop cam={HALL_CAM}>
             <Suspense fallback={null}>
@@ -99,7 +123,8 @@ export default function PlayerScreen({ onBack }: { onBack: () => void }) {
         <IconButton
           label="Back to lobby"
           onClick={onBack}
-          className={styles.back}>
+          className={styles.back}
+        >
           <IconBack />
         </IconButton>
         <div className={styles.mini}>
@@ -127,8 +152,16 @@ export default function PlayerScreen({ onBack }: { onBack: () => void }) {
         <div className={styles.parchment}>
           <p>{current.description}</p>
           <span className={styles.seal} aria-hidden>
-            <svg viewBox="0 0 24 24" width="55%" height="55%" fill="none" stroke="#f1c9c9" strokeWidth="1.4" strokeLinejoin="round">
-              <path d="M12 3c2 3 1 5 0 7 1 1 3 1 5-1 0 3-2 5-5 6 2 .3 3 2 1.5 3.8L12 20l-1.5-1.2C9 17 10 15.300 12 16c-3-1-5-3-5-6 2 2 4 2 5 1-1-2-2-4 0-8z"/ >
+            <svg
+              viewBox="0 0 24 24"
+              width="55%"
+              height="55%"
+              fill="none"
+              stroke="#f1c9c9"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            >
+              <path d="M12 3c2 3 1 5 0 7 1 1 3 1 5-1 0 3-2 5-5 6 2 .3 3 2 1.5 3.8L12 20l-1.5-1.2C9 17 10 15.300 12 16c-3-1-5-3-5-6 2 2 4 2 5 1-1-2-2-4 0-8z" />
             </svg>
           </span>
         </div>
@@ -145,7 +178,14 @@ export default function PlayerScreen({ onBack }: { onBack: () => void }) {
                   <span>{STAT_LABELS[k]}</span>
                   <b>{current.stats[k]} / 100</b>
                 </div>
-                <div className={styles.bar} role="progressbar" aria-label={STAT_LABELS[k]} aria-valuenow={current.stats[k]} aria-valuemin={0} aria-valuemax={100}>
+                <div
+                  className={styles.bar}
+                  role="progressbar"
+                  aria-label={STAT_LABELS[k]}
+                  aria-valuenow={current.stats[k]}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                >
                   <i style={{ width: `${current.stats[k]}%` }} />
                 </div>
               </div>
@@ -155,17 +195,19 @@ export default function PlayerScreen({ onBack }: { onBack: () => void }) {
       </GothicPanel>
 
       <nav className={styles.selector} aria-label="Choose player">
-        <IconButton label="Previous player" shape="hex" onClick={() => step(-1)}>
+        <IconButton
+          label="Previous player"
+          shape="hex"
+          onClick={() => step(-1)}
+        >
           <IconChevronLeft />
         </IconButton>
-        <PlateButton onClick={confirm} className={confirmed ? styles.confirmed : ""} aria-pressed={confirmed}>
-          {confirmed ? (
-            <>
-              <IconCheck size={20} /> Selected
-            </>
-          ) : (
-            "Select"
-          )}
+        <PlateButton
+          onClick={confirm}
+          className={confirmed ? styles.confirmed : ""}
+          aria-pressed={confirmed}
+        >
+          {confirmed ? "Selected" : "Select"}
         </PlateButton>
         <IconButton label="Next player" shape="hex" onClick={() => step(1)}>
           <IconChevronRight />

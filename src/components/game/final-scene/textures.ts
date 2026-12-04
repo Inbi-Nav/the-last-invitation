@@ -57,25 +57,39 @@ export function surfaceTexture(kind: "stone" | "wood" | "marble") {
   texture.repeat.set(kind === "stone" ? 3 : 5, kind === "stone" ? 3 : 5);
   return texture;
 }
+const INSCRIPTION_FONT = (size: number) => `800 ${size}px "Grenze Gotisch", Georgia, serif`;
+
 export function inscriptionTexture(text: string, faded = false) {
   const canvas = document.createElement("canvas");
   canvas.width = 1024;
   canvas.height = 256;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Inscription canvas unavailable");
-  const p = scenePalette();
-  ctx.fillStyle = (faded ? p.ivory : p.gold).getStyle();
-  ctx.globalAlpha = faded ? 0.72 : 1;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = `${faded ? "54" : "62"}px Georgia, serif`;
-  ctx.fillText(text, 512, 128, 970);
-  if (faded) {
-    ctx.globalCompositeOperation = "destination-out";
-    for (let i = 0; i < 120; i++) ctx.clearRect((i * 137) % 1024, (i * 29) % 256, 16, 1);
-  }
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
+  const draw = () => {
+    ctx.clearRect(0, 0, 1024, 256);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = INSCRIPTION_FONT(faded ? 84 : 92);
+    // blood-red glow under bone-white letters
+    ctx.globalAlpha = faded ? 0.85 : 1;
+    ctx.shadowColor = "rgba(200, 24, 44, 0.9)";
+    ctx.shadowBlur = 24;
+    ctx.fillStyle = "#efe4d2";
+    ctx.fillText(text, 512, 128, 960);
+    ctx.shadowBlur = 0;
+    ctx.fillText(text, 512, 128, 960);
+    if (faded) {
+      ctx.globalCompositeOperation = "destination-out";
+      for (let i = 0; i < 90; i++) ctx.clearRect((i * 137) % 1024, (i * 29) % 256, 14, 1);
+    }
+    texture.needsUpdate = true;
+  };
+  draw();
+  // the web font may not be ready on first draw: draw again when it is
+  void document.fonts?.load(INSCRIPTION_FONT(60), text).then(draw).catch(() => {});
   return texture;
 }
 
@@ -131,18 +145,18 @@ export function gothicTitleTexture() {
   ctx.font = "80px Georgia, serif";
   ctx.fillText("✠", cx, 175);
   const text = (t: string, y: number, size: number) => {
-    ctx.font = `700 ${size}px "Cinzel Decorative", Cinzel, Georgia, serif`;
+    ctx.font = `800 ${size}px "Grenze Gotisch", Georgia, serif`;
     const g = ctx.createLinearGradient(0, y - size / 2, 0, y + size / 2);
-    g.addColorStop(0, "#fff3c4");
-    g.addColorStop(0.5, gold);
-    g.addColorStop(1, "#7a5418");
-    ctx.shadowColor = gold;
+    g.addColorStop(0, "#ffffff");
+    g.addColorStop(0.55, "#e6d9c6");
+    g.addColorStop(1, "#9c8f80");
+    ctx.shadowColor = "#d41f35";
     ctx.shadowBlur = 28;
     ctx.fillStyle = g;
     ctx.fillText(t, cx, y, W - 420);
     ctx.shadowBlur = 0;
     ctx.lineWidth = 3;
-    ctx.strokeStyle = dark;
+    ctx.strokeStyle = "#3a0710";
     ctx.strokeText(t, cx, y, W - 420);
   };
   text("THE LAST", 330, 120);

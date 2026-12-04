@@ -20,6 +20,7 @@ export function startBallroomAudio() {
 }
 export function celebrateAudio() {
   sound.balloonPop();
+  sound.cheer();
   for (const name of [
     FINAL_RECORDINGS.applause,
     FINAL_RECORDINGS.cheering,
@@ -35,11 +36,13 @@ export async function preloadFinalAudio() {
   if (files.length) await sound.preload(files);
 }
 export function fadeFinalAudio() {
+  sound.cheerStop();
   handles.forEach((h) => h.stop(2));
   handles = [];
   sound.setAmbience("none");
 }
 export function stopFinalAudio() {
+  sound.cheerStop();
   handles.forEach((h) => h.stop(0.3));
   handles = [];
   sound.setAmbience("none");
