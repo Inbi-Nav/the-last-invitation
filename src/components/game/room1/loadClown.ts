@@ -8,10 +8,11 @@ import {
 } from "../../../game/room1/clownMotion";
 import { clownColor } from "../../../game/room1/clownPaint";
 
-const URL = "/characters/clown.fbx";
-const TEXTURE_URL = "/characters/model_Diffuse.png";
-const BLANK_PNG =
+const URL = `${import.meta.env.BASE_URL}characters/clown.fbx`;
+const TEXTURE_URL =
+  `${import.meta.env.BASE_URL}characters/model_Diffuse.png`;const BLANK_PNG =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpDLQAAAABJRU5ErkJggg==";
+  
 export const CLOWN_HEIGHT = 2.15;
 const KEPT_MORPHS = ["Jaw_Open", "Mouth_Smile_L", "Mouth_Smile_R"];
 

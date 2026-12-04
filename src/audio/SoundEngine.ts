@@ -411,11 +411,10 @@ class SoundEngine {
     if (!ctx) return Promise.resolve(); 
     let pending = this.loading.get(name);
     if (!pending) {
-      pending = fetch(`/audio/${name.includes("/") ? name : `room1/${name}`}.mp3`)
-        .then((r) => {
-          if (!r.ok) throw new Error(String(r.status));
-          return r.arrayBuffer();
-        })
+    pending = fetch( `${import.meta.env.BASE_URL}audio/${name.includes("/") ? name : `room1/${name}`}.mp3`)        .then((r) => {
+    if (!r.ok) throw new Error(String(r.status));
+    return r.arrayBuffer();
+    })
         .then((data) => ctx.decodeAudioData(data))
         .then((buffer) => {
           this.samples.set(name, buffer);

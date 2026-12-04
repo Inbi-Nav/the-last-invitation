@@ -6,8 +6,7 @@ import { ARENA_FLOOR, ARENA_SCALE, spot } from "../../../game/room2/track";
 import { firstMesh } from "../../../utils/splitMesh";
 import { seeded } from "../room1/textures";
 
-export const ARENA_MODEL = "/models/escape-valocity.glb";
-
+export const ARENA_MODEL = `${import.meta.env.BASE_URL}models/escape-valocity.glb`;
 export function Arena() {
   const { scene } = useGLTF(ARENA_MODEL);
   const mesh = useMemo(() => firstMesh(scene), [scene]);

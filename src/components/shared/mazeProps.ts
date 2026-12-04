@@ -2,8 +2,9 @@ import type * as THREE from "three";
 import { splitCached } from "../../utils/splitMesh";
 import { standUp, type Prop } from "./props";
 
-export const MAZE_PROPS_MODEL = "/props/maze-props.glb";
-
+export const MAZE_PROPS_MODEL =
+  `${import.meta.env.BASE_URL}props/maze-props.glb`;
+  
 const ORDER = [
   "cabinet", "barricade", "chainDoor", "cage", "spikes", "pedestal", "mirror", "lantern",
 ] as const;

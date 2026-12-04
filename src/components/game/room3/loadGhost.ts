@@ -3,8 +3,8 @@ import { FBXLoader } from "three/examples/jsm/loaders/FBXLoader.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { EYES, SPIKES, ghostColor, type Spike } from "../../../game/room3/ghostPaint";
 
-const URL = "/characters/ghost-clown.fbx";
-export const GHOST_HEIGHT = 2.7;
+const URL =
+  `${import.meta.env.BASE_URL}characters/ghost-clown.fbx`;export const GHOST_HEIGHT = 2.7;
 
 export interface GhostPose {
   left: { value: number };

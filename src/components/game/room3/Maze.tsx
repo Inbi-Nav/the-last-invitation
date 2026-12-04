@@ -27,8 +27,9 @@ import {
 import { firstMesh } from "../../../utils/splitMesh";
 import AssetBoundary from "../../shared/AssetBoundary";
 
-export const MAZE_MODEL = "/models/maze-of-maddness.glb";
-
+export const MAZE_MODEL =
+  `${import.meta.env.BASE_URL}models/maze-of-maddness.glb`;
+  
 function Model() {
   const { scene } = useGLTF(MAZE_MODEL);
   const mesh = useMemo(() => firstMesh(scene), [scene]);

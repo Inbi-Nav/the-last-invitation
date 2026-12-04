@@ -12,7 +12,9 @@ import {
   type ObstacleKind,
 } from "../../shared/props";
 
-export const GHOSTS_MODEL = "/models/ghost-figures-1.glb";
+export const GHOSTS_MODEL =
+  `${import.meta.env.BASE_URL}models/ghost-figures-1.glb`;
+  
 const GHOST_COUNT = 10;
 const GHOST_ROW_SPLIT = -0.55;
 

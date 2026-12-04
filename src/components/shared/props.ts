@@ -1,9 +1,11 @@
 import * as THREE from "three";
 import { splitCached, type MeshPiece } from "../../utils/splitMesh";
 
-export const OBSTACLES_MODEL = "/props/escape-obstacles.glb";
-export const PUZZLE_MODEL = "/props/puzzle-props.glb";
-export const CAR_MODEL = "/props/car-parts.glb";
+const BASE = import.meta.env.BASE_URL;
+
+export const OBSTACLES_MODEL = `${BASE}props/escape-obstacles.glb`;
+export const PUZZLE_MODEL = `${BASE}props/puzzle-props.glb`;
+export const CAR_MODEL = `${BASE}props/car-parts.glb`;
 
 export type ObstacleKind =
   | "barricade"

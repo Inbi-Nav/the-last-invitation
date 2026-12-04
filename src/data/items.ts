@@ -101,5 +101,8 @@ export const SPECIAL_KEY: ItemDef = {
 };
 
 export const GRID_SLOTS = 12;
-export const ITEMS_MODEL = "/props/inventory-props.glb";
+
+export const ITEMS_MODEL =
+  `${import.meta.env.BASE_URL}props/inventory-props.glb`;
+
 export const ITEMS_PIECE_COUNT = 10;

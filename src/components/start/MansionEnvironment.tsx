@@ -321,4 +321,4 @@ export function MoonLayer() {
   return <Moon />;
 }
 
-useGLTF.preload("/architecture/moon.glb");
+useGLTF.preload(`${import.meta.env.BASE_URL}architecture/moon.glb`);

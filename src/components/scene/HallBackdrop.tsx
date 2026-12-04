@@ -1,13 +1,24 @@
-import {createContext, useContext, useLayoutEffect, useMemo,useRef, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type ReactNode,
+} from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { sound } from "../../audio/SoundEngine";
-import { createStorm, stepStorm, STORM, type StormState} from "../../utils/storm";
+import {
+  createStorm,
+  stepStorm,
+  STORM,
+  type StormState,
+} from "../../utils/storm";
 import type { CamCfg } from "./placement";
 
-export const HALL_MODEL = "/models/mansion-int.glb";
-
+export const HALL_MODEL = `${import.meta.env.BASE_URL}models/mansion-int.glb`;
 interface HallCtx {
   scene: THREE.Object3D;
   storm: React.RefObject<StormState>;
@@ -64,7 +75,7 @@ export default function HallBackdrop({
         mat.emissive = new THREE.Color("#ffffff");
         mat.emissiveMap = mat.map;
         mat.emissiveIntensity = BASE_GLOW;
-        mat.color = new THREE.Color("#b08fff"); 
+        mat.color = new THREE.Color("#b08fff");
         mat.needsUpdate = true;
       }
     });
@@ -93,29 +104,75 @@ export default function HallBackdrop({
 
   return (
     <HallContext.Provider value={{ scene, storm }}>
-      <color attach="background" args={["#0d0716"]}/>
+      <color attach="background" args={["#0d0716"]} />
 
       <CameraRig cam={cam} />
-      <hemisphereLight args={["#a98bff", "#c04aa0", 1.45]}/>
-      <ambientLight color="#9a70ff" intensity={0.55}/>
-      <directionalLight position={[0.5, 1, 2]} color="#ffd2a0" intensity={0.9}/>
-      <directionalLight ref={flash} position={[-0.2, 0.7, -0.6]} color="#d1d9ff" intensity={0}/>
-      <pointLight ref={flashFill} position={[-0.2, 0.3, 0.3]} color="#cfd6ff" intensity={0} distance={2} decay={1.5}/>
+      <hemisphereLight args={["#a98bff", "#c04aa0", 1.45]} />
+      <ambientLight color="#9a70ff" intensity={0.55} />
+      <directionalLight
+        position={[0.5, 1, 2]}
+        color="#ffd2a0"
+        intensity={0.9}
+      />
+      <directionalLight
+        ref={flash}
+        position={[-0.2, 0.7, -0.6]}
+        color="#d1d9ff"
+        intensity={0}
+      />
+      <pointLight
+        ref={flashFill}
+        position={[-0.2, 0.3, 0.3]}
+        color="#cfd6ff"
+        intensity={0}
+        distance={2}
+        decay={1.5}
+      />
 
       {CANDLES.map((p, k) => (
-        <pointLight key={k} ref={(l) => {
+        <pointLight
+          key={k}
+          ref={(l) => {
             if (l) candles.current[k] = l;
           }}
-          position={p} color="#ffa850" distance={0.9} decay={1.6}/>
+          position={p}
+          color="#ffa850"
+          distance={0.9}
+          decay={1.6}
+        />
       ))}
 
-      <pointLight position={[-0.2, 0.32, -0.55]} color="#b24dff" intensity={2.4} distance={1.6} decay={1.4}/>
+      <pointLight
+        position={[-0.2, 0.32, -0.55]}
+        color="#b24dff"
+        intensity={2.4}
+        distance={1.6}
+        decay={1.4}
+      />
 
-      <pointLight position={[-0.2, 0.5, -0.1]} color="#ffbf6a" intensity={1.1} distance={1.4} decay={1.5}/>
+      <pointLight
+        position={[-0.2, 0.5, -0.1]}
+        color="#ffbf6a"
+        intensity={1.1}
+        distance={1.4}
+        decay={1.5}
+      />
 
-      <pointLight position={[-0.75, 0.25, 0.1]} color="#ff4fa6" intensity={0.35} distance={1.1} decay={1.5}/>
+      <pointLight
+        position={[-0.75, 0.25, 0.1]}
+        color="#ff4fa6"
+        intensity={0.35}
+        distance={1.1}
+        decay={1.5}
+      />
 
-      <pointLight position={[0.35, 0.25, 0.1]} color="#7a5cff" intensity={0.35} distance={1.1} decay={1.5}/>
+      <pointLight
+        position={[0.35, 0.25, 0.1]}
+        color="#7a5cff"
+        intensity={0.35}
+        distance={1.1}
+        decay={1.5}
+      />
       <primitive object={scene} />
       {children}
     </HallContext.Provider>

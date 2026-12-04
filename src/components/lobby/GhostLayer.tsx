@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { splitCached } from "../../utils/splitMesh";
 import { useHall } from "../scene/HallBackdrop";
 import { buildCamera, type CamCfg } from "../scene/placement";
-const GHOST_MODEL = "/models/ghost-figures.glb";
+const GHOST_MODEL = `${import.meta.env.BASE_URL}models/ghost-figures.glb`;
 const DEBUG_GHOSTS = false;
 
 interface Slot {
@@ -30,8 +30,7 @@ const LOBBY_SLOTS: Slot[] = [
 const INVENTORY_SLOTS: Slot[] = [
   { u: 0.53, v: 0.45, h: 0.2, off: -0.06 },
   { u: 0.81, v: 0.45, h: 0.2, off: -0.06 },
-  { u: 0.70, v: 0.50, h: 0.30, off: -0.06 },
-  
+  { u: 0.7, v: 0.5, h: 0.3, off: -0.06 },
 ];
 
 interface GhostLayerProps {
@@ -97,10 +96,8 @@ export default function GhostLayer({ cam, mode = "lobby" }: GhostLayerProps) {
   const ghosts = useRef<(THREE.Group | null)[]>([]);
 
   useFrame(({ camera }) => {
-
     const visible = DEBUG_GHOSTS || storm.current.flashing;
     ghosts.current.forEach((ghost) => {
-      
       if (!ghost) return;
 
       ghost.visible = visible;
@@ -121,13 +118,21 @@ export default function GhostLayer({ cam, mode = "lobby" }: GhostLayerProps) {
         if (!piece) return null;
         const scale = placement.height / Math.max(piece.size.z, 0.001);
         return (
-          <group key={`${mode}-${index}`}
-           ref={(group) => {
+          <group
+            key={`${mode}-${index}`}
+            ref={(group) => {
               ghosts.current[index] = group;
             }}
             position={placement.position}
-            visible={false}>
-            <mesh geometry={piece.geometry} material={material} rotation={[Math.PI / 2, 0, 0]} scale={scale} renderOrder={5}/>
+            visible={false}
+          >
+            <mesh
+              geometry={piece.geometry}
+              material={material}
+              rotation={[Math.PI / 2, 0, 0]}
+              scale={scale}
+              renderOrder={5}
+            />
           </group>
         );
       })}

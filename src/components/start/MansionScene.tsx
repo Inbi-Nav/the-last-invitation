@@ -4,11 +4,13 @@ import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { fitModel } from "../../utils/fitModel";
 
+const BASE = import.meta.env.BASE_URL;
+
 const MODELS = {
-  mansion: "/models/mansion.glb",
-  path: "/architecture/outside-path.glb",
-  railing: "/architecture/outside-railing.glb",
-  lamp: "/architecture/lamp.glb",
+  mansion: `${BASE}models/mansion.glb`,
+  path: `${BASE}architecture/outside-path.glb`,
+  railing: `${BASE}architecture/outside-railing.glb`,
+  lamp: `${BASE}architecture/lamp.glb`,
 };
 
 export const LAYOUT = {

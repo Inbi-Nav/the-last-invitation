@@ -211,12 +211,14 @@ function Clutter() {
 }
 
 export default function RoomProps() {
-  const sources = useTexture([
-    "/images/hall-portraits/joker.png",
-    "/images/hall-portraits/raven.jpg",
-    "/images/hall-portraits/vanitas.jpg",
-    "/images/hall-portraits/manor.jpg",
-  ]);
+const BASE = import.meta.env.BASE_URL;
+
+const sources = useTexture([
+  `${BASE}images/hall-portraits/joker.png`,
+  `${BASE}images/hall-portraits/raven.jpg`,
+  `${BASE}images/hall-portraits/vanitas.jpg`,
+  `${BASE}images/hall-portraits/manor.jpg`,
+]);
   const [joker, raven, vanitas, manor] = useMemo(
     () =>
       sources.map((source) => {

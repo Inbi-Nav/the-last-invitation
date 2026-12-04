@@ -38,7 +38,7 @@ export const CHARACTERS: CharacterDef[] = [
   {
     id: "oliver",
     name: "Oliver",
-    model: "/characters/Oliver.glb",
+    model: `${import.meta.env.BASE_URL}characters/Oliver.glb`,
     description:
       "A restless adventurer who has talked his way out of worse places than this. Quick on his feet and quicker with a grin, he runs toward the noise while others freeze.",
     stats: { intelligence: 64, observation: 68, agility: 92, courage: 80, problemSolving: 58 },
@@ -46,7 +46,7 @@ export const CHARACTERS: CharacterDef[] = [
   {
     id: "sophie",
     name: "Sophie",
-    model: "/characters/Sophie.glb",
+    model: `${import.meta.env.BASE_URL}characters/Sophie.glb`,
     description:
       "A composed and watchful guest who notices what others overlook: the draught under a door, the dust that has been disturbed, the portrait whose eyes have moved.",
     stats: { intelligence: 80, observation: 94, agility: 60, courage: 58, problemSolving: 76 },

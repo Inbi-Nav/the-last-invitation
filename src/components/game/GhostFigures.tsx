@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { splitCached } from "../../utils/splitMesh";
 import type { StormState } from "../../utils/storm";
 
-const GHOST_MODEL = "/models/ghost-figures-1.glb";
+const GHOST_MODEL = `${import.meta.env.BASE_URL}models/ghost-figures-1.glb`;
 const GHOST_COUNT = 10;
 const DEBUG_GHOSTS = false;
 const FREEZE_GHOSTS = false;
@@ -20,21 +20,21 @@ interface GhostSpot {
 }
 
 const SPOTS: GhostSpot[] = [
-  { id: "Ghost 1", figure: 0, x: -0.5, y: 0, z: -20, h: 6, rotation: 0,},
+  { id: "Ghost 1", figure: 0, x: -0.5, y: 0, z: -20, h: 6, rotation: 0 },
 
-  {  id: "Ghost 3", figure: 2, x: -10, y: 0, z: -8, h: 6, rotation: 0,},
+  { id: "Ghost 3", figure: 2, x: -10, y: 0, z: -8, h: 6, rotation: 0 },
 
-  { id: "Ghost 4", figure: 3, x: -25, y: 2, z: -44, h: 6, rotation: 0,},
+  { id: "Ghost 4", figure: 3, x: -25, y: 2, z: -44, h: 6, rotation: 0 },
 
-  { id: "Ghost 5", figure: 4, x: 25, y: 5, z: -50, h: 10, rotation: 0,},
-  
-  { id: "Ghost 6", figure: 5, x: -0.5, y: 10, z: -30, h: 16, rotation: 0,},
+  { id: "Ghost 5", figure: 4, x: 25, y: 5, z: -50, h: 10, rotation: 0 },
 
-  { id: "Ghost 8", figure: 7, x: 16, y: 0, z: 4, h: 17, rotation: 0,},
+  { id: "Ghost 6", figure: 5, x: -0.5, y: 10, z: -30, h: 16, rotation: 0 },
 
-  { id: "Ghost 9", figure: 8, x: -60,  y: 1, z: -55, h: 10, rotation: 0,},
+  { id: "Ghost 8", figure: 7, x: 16, y: 0, z: 4, h: 17, rotation: 0 },
 
-  { id: "Ghost 10", figure: 9, x: 30, y: 0, z: -25, h: 10, rotation: 0,},
+  { id: "Ghost 9", figure: 8, x: -60, y: 1, z: -55, h: 10, rotation: 0 },
+
+  { id: "Ghost 10", figure: 9, x: 30, y: 0, z: -25, h: 10, rotation: 0 },
 ];
 
 export default function GhostFigures({
@@ -69,7 +69,6 @@ export default function GhostFigures({
 
   const groups = useRef<(THREE.Group | null)[]>([]);
   const visibility = useRef(DEBUG_GHOSTS ? 1 : 0);
-
 
   useFrame(({ clock }, delta) => {
     const time = clock.elapsedTime;

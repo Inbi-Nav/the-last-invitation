@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { firstMesh } from "../../utils/splitMesh";
 import { standUp } from "./props";
 
-export const HALL_DOOR_MODEL = "/models/interior-stairs-doors-railings.glb";
-
+export const HALL_DOOR_MODEL =
+  `${import.meta.env.BASE_URL}models/interior-stairs-doors-railings.glb`;
 const SOURCE_BOX = new THREE.Box3(
   new THREE.Vector3(0.63, -0.31, -1.13),
   new THREE.Vector3(0.955, -0.15, -0.4975),

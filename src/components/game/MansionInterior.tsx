@@ -150,12 +150,14 @@ function ritualFloorTexture() {
   return t;
 }
 
+const BASE = import.meta.env.BASE_URL;
+
 const PORTRAIT_IMAGES = [
-  "/images/hall-portraits/frame.png",
-  "/images/hall-portraits/joker.png",
-  "/images/hall-portraits/manor.jpg",
-  "/images/hall-portraits/raven.jpg",
-  "/images/hall-portraits/vanitas.jpg",
+  `${BASE}images/hall-portraits/frame.png`,
+  `${BASE}images/hall-portraits/joker.png`,
+  `${BASE}images/hall-portraits/manor.jpg`,
+  `${BASE}images/hall-portraits/raven.jpg`,
+  `${BASE}images/hall-portraits/vanitas.jpg`,
 ] as const;
 
 function Candle({ position }: { position: [number, number, number] }) {
@@ -438,7 +440,9 @@ function ModelDoor({ opening }: { opening: boolean }) {
       <group scale={scale}>
         <mesh geometry={door.frame} material={door.material} />
         {/* The darkness seen through the doorway. */}
-        <mesh position={[(LEAF.left + LEAF.right) / 2, LEAF.top / 2, LEAF.back]}>
+        <mesh
+          position={[(LEAF.left + LEAF.right) / 2, LEAF.top / 2, LEAF.back]}
+        >
           <planeGeometry args={[LEAF.right - LEAF.left, LEAF.top]} />
           <meshBasicMaterial color="#000000" fog={false} />
         </mesh>
